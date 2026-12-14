@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this formalization or paper, please cite it as below."
+title: "Turning Codes of Spanning Paths: Subquadratic Convex Coverings, Computer-Free Frequency Bounds, Walsh-Fourier Symmetries, and Convex Decompositions"
+type: software
+version: "1.0.0"
+date-released: "2026-12-13"
+license: "Apache-2.0"
+repository-code: "https://github.com/lflowers01/turning-codes-spanning-paths"
+authors:
+  - family-names: "Flowers"
+    given-names: "Lucas Daniel"
+    affiliation: "Purdue University"
+    email: "flower58@purdue.edu"
+keywords:
+  - "discrete geometry"
+  - "computational geometry"
+  - "spanning paths"
+  - "turning codes"
+  - "Hamiltonian path decomposition"
+  - "Lean 4"
+  - "Mathlib"
+preferred-citation:
+  type: article
+  title: "Subquadratic Convex Coverings, Computer-Free Frequency Bounds, Walsh-Fourier Symmetries, and Convex Path Decompositions for Turning Codes of Point Sets"
+  authors:
+    - family-names: "Flowers"
+      given-names: "Lucas Daniel"
+  year: 2026
+  url: "https://github.com/lflowers01/turning-codes-spanning-paths"
+  notes: "Co-released in paper/turning-codes-spanning-paths.pdf inside this repository snapshot."

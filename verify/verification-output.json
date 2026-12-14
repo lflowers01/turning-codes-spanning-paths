@@ -1,0 +1,481 @@
+{
+  "status": "PASS",
+  "target": "arXiv:2612.11185v1 (Turning Codes of Spanning Paths in Point Sets)",
+  "arithmetic": "exact_integer_only",
+  "elapsed_ms": 2936,
+  "suite_1_negative_controls": {
+    "controls_checked": 4,
+    "collinear_rejected": true,
+    "overlapping_edges_rejected": true,
+    "wrong_turning_code_rejected": true,
+    "incomplete_chord_orbit_rejected": true,
+    "nonconvex_4pt_decomposable_codes": 0
+  },
+  "suite_2_parabola_and_cyclic": {
+    "parabola_convex_ccw_n_range": [
+      3,
+      12
+    ],
+    "ordered_triple_equivalence_checks": 1980,
+    "cyclic_shift_path_checks": 4164
+  },
+  "suite_3_single_switch_decompositions": {
+    "balanced_two_run_even_n": [
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "piecewise_affine_odd_m_n": [
+      6,
+      10,
+      14,
+      18,
+      22
+    ],
+    "k8_single_switch_verified_a": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "k8_llrrrr_cic_witness": [
+      [
+        7,
+        2,
+        3,
+        6,
+        4,
+        1,
+        0,
+        5
+      ],
+      [
+        4,
+        0,
+        3,
+        7,
+        5,
+        2,
+        1,
+        6
+      ],
+      [
+        1,
+        5,
+        6,
+        2,
+        0,
+        7,
+        4,
+        3
+      ],
+      [
+        2,
+        4,
+        5,
+        3,
+        1,
+        7,
+        6,
+        0
+      ]
+    ]
+  },
+  "suite_4_classifications_and_obstructions": {
+    "k4_decomposable": "4/4",
+    "k6_decomposable": "10/16",
+    "k6_unsat_codes": [
+      "LLRL",
+      "LRLL",
+      "LRRL",
+      "RLLR",
+      "RLRR",
+      "RRLR"
+    ],
+    "k8_decomposable": "44/64",
+    "table3_separation_census": [
+      {
+        "n": 4,
+        "total_codes": 4,
+        "convex_decomposable": 4,
+        "shift_by_1": 2,
+        "shift_by_2": 0,
+        "walecki_relabelings": 4,
+        "non_cyclic_non_walecki": 0
+      },
+      {
+        "n": 6,
+        "total_codes": 16,
+        "convex_decomposable": 10,
+        "shift_by_1": 4,
+        "shift_by_2": 8,
+        "walecki_relabelings": 8,
+        "non_cyclic_non_walecki": 0
+      },
+      {
+        "n": 8,
+        "total_codes": 64,
+        "convex_decomposable": 44,
+        "shift_by_1": 6,
+        "shift_by_2": 0,
+        "walecki_relabelings": 10,
+        "non_cyclic_non_walecki": 32
+      }
+    ],
+    "n6_gp_16_order_types": {
+      "order_types_checked": 16,
+      "admitting_some_common_code": 16,
+      "llll_decomposable_order_types": 14,
+      "universal_single_code_count": 0
+    },
+    "near_zigzag_pairs_checked": 28,
+    "llrl_obstructions": [
+      {
+        "n": 6,
+        "code": "LLRL",
+        "directed_paths": 24,
+        "unsat": true
+      },
+      {
+        "n": 8,
+        "code": "LLRLRL",
+        "directed_paths": 48,
+        "unsat": true
+      },
+      {
+        "n": 10,
+        "code": "LLRLRLRL",
+        "directed_paths": 80,
+        "unsat": true
+      }
+    ]
+  },
+  "suite_5_walsh_fourier_symmetry": {
+    "symmetric_le7_configs_verified": 28,
+    "n8_witness_points": [
+      [
+        0,
+        0
+      ],
+      [
+        10000,
+        10000
+      ],
+      [
+        20000,
+        40000
+      ],
+      [
+        30000,
+        90000
+      ],
+      [
+        40000,
+        160000
+      ],
+      [
+        50000,
+        250000
+      ],
+      [
+        -23,
+        -58
+      ],
+      [
+        9974,
+        9891
+      ]
+    ],
+    "n8_freq_LRLRLR": 54,
+    "n8_freq_RLRLRL": 58,
+    "n8_walsh_scalar_delta": 2,
+    "witnessS8_points": [
+      [
+        9,
+        2
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        2,
+        7
+      ]
+    ],
+    "witnessS8_freq_LRLRLR": 72,
+    "witnessS8_freq_RLRLRL": 68,
+    "witnessS8_walsh_scalar_delta": -2
+  },
+  "suite_6_universal_block_bounds": {
+    "block_maxima": {
+      "m=4": {
+        "order_types": 2,
+        "max_2anchor_realizations": 1,
+        "total_continuations": 2,
+        "survival_ratio": "1/2"
+      },
+      "m=5": {
+        "order_types": 3,
+        "max_2anchor_realizations": 2,
+        "total_continuations": 6,
+        "survival_ratio": "2/6"
+      },
+      "m=6": {
+        "order_types": 16,
+        "max_2anchor_realizations": 5,
+        "total_continuations": 24,
+        "survival_ratio": "5/24"
+      }
+    },
+    "plucker_5pt_exact_zero_trials": 200,
+    "fin4_tournaments_checked": 64,
+    "fin4_max_outdeg_le2_count": 32,
+    "fin4_acyclic_max_outdeg_le2": 0,
+    "bound_comparisons": [
+      {
+        "n": 6,
+        "paper_pairing_bound": 180,
+        "three_block_bound": 240,
+        "four_block_bound": 150
+      },
+      {
+        "n": 8,
+        "paper_pairing_bound": 5040,
+        "three_block_bound": 4480,
+        "four_block_bound": 4200
+      },
+      {
+        "n": 10,
+        "paper_pairing_bound": 226800,
+        "three_block_bound": 201600,
+        "four_block_bound": 157500
+      },
+      {
+        "n": 14,
+        "paper_pairing_bound": 1362160800,
+        "three_block_bound": 1076275200,
+        "four_block_bound": 788287500
+      },
+      {
+        "n": 20,
+        "paper_pairing_bound": 4751761734720000,
+        "three_block_bound": 3337314140160000,
+        "four_block_bound": 2291551762500000
+      }
+    ]
+  },
+  "suite_7_convex_coverings": {
+    "rainbow_n_range": [
+      3,
+      12
+    ],
+    "rainbow_total_codes_verified": 2046,
+    "rainbow_failures": 0,
+    "rainbow_by_n": [
+      {
+        "n": 3,
+        "total_codes": 2,
+        "dihedral_classes": 1,
+        "failures": 0
+      },
+      {
+        "n": 4,
+        "total_codes": 4,
+        "dihedral_classes": 2,
+        "failures": 0
+      },
+      {
+        "n": 5,
+        "total_codes": 8,
+        "dihedral_classes": 3,
+        "failures": 0
+      },
+      {
+        "n": 6,
+        "total_codes": 16,
+        "dihedral_classes": 6,
+        "failures": 0
+      },
+      {
+        "n": 7,
+        "total_codes": 32,
+        "dihedral_classes": 10,
+        "failures": 0
+      },
+      {
+        "n": 8,
+        "total_codes": 64,
+        "dihedral_classes": 20,
+        "failures": 0
+      },
+      {
+        "n": 9,
+        "total_codes": 128,
+        "dihedral_classes": 36,
+        "failures": 0
+      },
+      {
+        "n": 10,
+        "total_codes": 256,
+        "dihedral_classes": 72,
+        "failures": 0
+      },
+      {
+        "n": 11,
+        "total_codes": 512,
+        "dihedral_classes": 136,
+        "failures": 0
+      },
+      {
+        "n": 12,
+        "total_codes": 1024,
+        "dihedral_classes": 272,
+        "failures": 0
+      }
+    ],
+    "dyadic_stress_runs": [
+      {
+        "n": 80,
+        "family": "all_left",
+        "orbits": 40,
+        "total_paths": 3200,
+        "edges_in_K_n": 3160
+      },
+      {
+        "n": 80,
+        "family": "zigzag",
+        "orbits": 1,
+        "total_paths": 80,
+        "edges_in_K_n": 3160
+      },
+      {
+        "n": 80,
+        "family": "single_switch",
+        "orbits": 39,
+        "total_paths": 3120,
+        "edges_in_K_n": 3160
+      },
+      {
+        "n": 80,
+        "family": "period_3_LLR",
+        "orbits": 1,
+        "total_paths": 80,
+        "edges_in_K_n": 3160
+      },
+      {
+        "n": 80,
+        "family": "period_4_LLRR",
+        "orbits": 9,
+        "total_paths": 720,
+        "edges_in_K_n": 3160
+      },
+      {
+        "n": 80,
+        "family": "sparse_symmetric_sqrt",
+        "orbits": 5,
+        "total_paths": 400,
+        "edges_in_K_n": 3160
+      },
+      {
+        "n": 80,
+        "family": "lcg_uniform",
+        "orbits": 9,
+        "total_paths": 720,
+        "edges_in_K_n": 3160
+      },
+      {
+        "n": 80,
+        "family": "lcg_biased_85L",
+        "orbits": 16,
+        "total_paths": 1280,
+        "edges_in_K_n": 3160
+      },
+      {
+        "n": 160,
+        "family": "all_left",
+        "orbits": 58,
+        "total_paths": 9280,
+        "edges_in_K_n": 12720
+      },
+      {
+        "n": 160,
+        "family": "zigzag",
+        "orbits": 1,
+        "total_paths": 160,
+        "edges_in_K_n": 12720
+      },
+      {
+        "n": 160,
+        "family": "single_switch",
+        "orbits": 56,
+        "total_paths": 8960,
+        "edges_in_K_n": 12720
+      },
+      {
+        "n": 160,
+        "family": "period_3_LLR",
+        "orbits": 9,
+        "total_paths": 1440,
+        "edges_in_K_n": 12720
+      },
+      {
+        "n": 160,
+        "family": "period_4_LLRR",
+        "orbits": 14,
+        "total_paths": 2240,
+        "edges_in_K_n": 12720
+      },
+      {
+        "n": 160,
+        "family": "sparse_symmetric_sqrt",
+        "orbits": 4,
+        "total_paths": 640,
+        "edges_in_K_n": 12720
+      },
+      {
+        "n": 160,
+        "family": "lcg_uniform",
+        "orbits": 11,
+        "total_paths": 1760,
+        "edges_in_K_n": 12720
+      },
+      {
+        "n": 160,
+        "family": "lcg_biased_85L",
+        "orbits": 46,
+        "total_paths": 7360,
+        "edges_in_K_n": 12720
+      }
+    ]
+  }
+}

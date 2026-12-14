@@ -1,0 +1,526 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={Subquadratic Convex Coverings, Computer-Free Frequency Bounds, Walsh-Fourier Symmetries, and Convex Path Decompositions for Turning Codes of Point Sets},
+  pdfauthor={Lucas Daniel Flowers},
+  pdfkeywords={discrete geometry, computational geometry, turning codes, spanning paths, Hamiltonian path decomposition, Walsh-Fourier analysis, Lean 4, formal verification}
+}
+\emergencystretch=2em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Turning Codes of Spanning Paths]{Subquadratic Convex Coverings, Computer-Free Frequency Bounds, Walsh--Fourier Symmetries, and Convex Path Decompositions for Turning Codes of Point Sets}
+\author{Lucas Daniel Flowers}
+\address{Purdue University, West Lafayette, Indiana, USA}
+\email{flower58@purdue.edu}
+\thanks{AI assistance: Google Antigravity (models \texttt{gemini-4-carbon} and \texttt{gemini-4-neon}, Google DeepMind) assisted with candidate screening, mathematical derivations, Lean~4 formalization, computational verification, prior-art auditing, and manuscript preparation, and OpenAI Codex CLI (model \texttt{gpt-6.2-sol}, OpenAI) supports read-only pre-submission AI editorial review under the direction of the author, who takes responsibility for the content; see Section~\ref{sec:ai}.}
+\subjclass[2020]{Primary 52C10; Secondary 05C38, 05C70, 68V20}
+\keywords{discrete geometry, computational geometry, turning codes, spanning paths, Hamiltonian path decomposition, Walsh--Fourier analysis, Lean 4, formal verification}
+\date{December 13, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For $n \ge 3$ planar points $S$ in general position, a directed spanning path $P = (p_1, \dots, p_n)$ records a turning code $w \in \{L, R\}^{n-2}$ indicating whether each consecutive triple $(p_i, p_{i+1}, p_{i+2})$ is oriented counterclockwise ($L$) or clockwise ($R$). Motivated by Section~4 and Theorem~1.3 of Anti\'c, Elashmawi, Gli\v{s}i\'c, Saghafian, Tkadlec, and Wenk (\texttt{arXiv:2612.11185v1}, December~7, 2026), we establish four groups of results formalized in Lean~4 (\texttt{v4.36.0}) with Mathlib. (1)~On any $n \ge 3$ points in strictly convex position and for every $w \in \{L, R\}^{n-2}$, the complete geometric graph $K_n[S]$ is covered by $84 n (\lfloor \log_2 n \rfloor + 1) = O(n \log n) = o(n^2)$ spanning paths of code $w$, resolving Conjecture~4.3 on convex point sets via circle-peeling chord localization and quarter-octave two-arc compensation. (2)~On every general-position set $S$ of size $n \ge 4$, every code occurs at most $n! \cdot (5/24)^{\lfloor(n-2)/4\rfloor}$ times (with remainder factors $1/6, 1/2, 1/3$), giving a computer-free base $(24/5)^{1/4} \approx 1.480166$ that improves Theorem~1.3's computer-free $\sqrt{2}$ bound via a five-point determinant identity and $64$-tournament check without order-type tables. (3)~Odd-degree Walsh--Fourier coefficients vanish for $3 \le n \le 7$, while an integer $8$-point set splits $LRLRLR$ vs.\ $RLRLRL$ at $72 \ne 68$. (4)~On convex $K_{2m}$, we prove all-$m$ $L^{m-1}R^{m-1}$ terraces, odd-$m$ $L^m R^{m-2}$ paths, $K_8$ single-switch decompositions, Klein-$4$ $LL(RL)^{m-2}$ obstructions, $n\binom{n-2}{k}$ near-zigzag counts, and $K_4, K_6$ classifications.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $S \subset \mathbb{R}^2$ be a finite set of $n \ge 3$ points in general position (no three collinear). Walking through all $n$ points of $S$ in a directed order $P = (p_1, \dots, p_n)$---allowing straight-line segments to cross unless planarity is stated explicitly---determines at each interior vertex $p_{i+1}$ ($1 \le i \le n - 2$) either a counterclockwise left turn ($L$) or a clockwise right turn ($R$). The resulting word $w(P) \in \{L, R\}^{n-2}$ is the \emph{turning code} of $P$. On December~7, 2026, Todor Anti\'c, Mahmoud Elashmawi, Jelena Gli\v{s}i\'c, Morteza Saghafian, Josef Tkadlec, and Carola Wenk~\cite{Antic2026} initiated the systematic study of spanning-path turning codes across three extremal problems: counting the frequency $\mathrm{freq}_S(w)$ among all $n!$ directed spanning paths, covering the edges of the complete geometric graph $K_n[S]$ by spanning paths of a prescribed code $w$, and decomposing $K_n[S]$ for even $n = 2m$ into $m$ edge-disjoint spanning paths of common code $w$.
+
+In Section~4 of~\cite{Antic2026}, Anti\'c et al.\ posed four numbered conjectures alongside concrete structural questions: whether an $L$- or $R$-zigzag is least frequent on every general-position set $S$ (Conjecture~4.1), whether $L^{n-2}$ and $R^{n-2}$ are strictly most frequent for $n \ge 5$ (Conjecture~4.2, together with narrowing the base-$6$ vs.\ base-$2$ gap in Theorem~1.4), whether $K_n[S]$ can always be covered by $o(n^2)$ spanning paths of code $w$ (Conjecture~4.3, generalizing the zigzag covering question of Dumitrescu, Pach, Saghafian, and Scott~\cite{DPSS2026}), which turning codes decompose the convex complete geometric graph $K_n[S]$ for even $n$ (extending Theorem~1.7 for $L^{n-2}$ and Proposition~1.8 for $LL(RL)^{(n-4)/2}$), and whether every sufficiently large even-order general-position point set admits a common-code decomposition (Conjecture~4.4). Earlier in Section~2, Theorem~1.3 of~\cite{Antic2026} gave two universal upper bounds on $\mathrm{freq}_S(w)$: an elementary computer-free one-anchor pairing bound $n! / 2^{\lfloor(n-1)/2\rfloor}$ with exponential base $\sqrt{2} \approx 1.414214$, and a computer-assisted bound $n! / (720/61)^{\lfloor(n-2)/6\rfloor}$ with base $(720/61)^{1/6} \approx 1.508369$ obtained by enumerating all $3{,}315$ planar order types on $8$ points.
+
+This paper advances four directions of~\cite{Antic2026} and accompanies a Lean~4 (\texttt{v4.36.0} / Mathlib \texttt{v4.36.0}) formalization. Table~\ref{tab:overview} summarizes our results alongside the baselines of~\cite{Antic2026} and the scope boundaries that remain open.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of results, prior baselines in~\cite{Antic2026}, and open scope boundaries.}\label{tab:overview}
+{\scriptsize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.12in}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}p{1.86in}>{\raggedright\arraybackslash}p{1.28in}@{}}
+\toprule
+Problem Track & Baseline in \texttt{arXiv:2612.11185v1} & Formalized Contribution (Lean~4) & Open Scope Boundary \\
+\midrule
+Covering $K_n[S]$ (Conj.~4.3) & Thm.~1.6: $\le \binom{n}{2} - (n-2)$ paths on GP $S$ (cf.~\cite{DPSS2026}) & Convex $S$ ($n \ge 3$, all $w$): $\le 84 n (\lfloor\log_2 n\rfloor + 1) = O(n\log n)$ paths (Thm.~\ref{thm:convex-cover}) & General-position $o(n^2)$ for arbitrary $w$; $1$-orbit for convex $n \ge 16$ \\
+Universal GP frequency (Thm.~1.3) & Computer-free $n!/2^{\lfloor(n-1)/2\rfloor}$ ($\sqrt{2}$); $3{,}315$-OT $(720/61)^{1/6}$ & Computer-free $5$-pt ring + $\mathrm{Fin}\,4$ bound with base $(24/5)^{1/4} \approx 1.480166$ and $/6, /2, /3$ remainders (Thm.~\ref{thm:four-block}) & $(720/61)^{1/6} \approx 1.508369$ remains tighter asymptotically; Conj.~4.1--4.2 open \\
+GP code symmetries (Fig.~2) & $8$-pt set with $58$ vs.\ $54$ on $RLRLRL$ vs.\ $LRLRLR$; $\mathrm{freq}_S(w) = \mathrm{freq}_S(\bar{w})$ & Odd Walsh--Fourier vanishing gives $\mathrm{freq}_S(w) = \mathrm{freq}_S(\widetilde{w}) = \mathrm{freq}_S(w^{\mathrm{rev}})$ for $3 \le n \le 7$; integer $S_8$ gives $72 \ne 68$ (Thm.~\ref{thm:walsh}) & Extremal asymmetry growth for $n \ge 9$; Conj.~4.1 and Conj.~4.2 on GP sets \\
+Convex $K_{2m}$ decomposition & Thm.~1.7 ($L^{2m-2}$), Prop.~1.8 ($LL(RL)^{m-2}$); $\%$-notes: $C_a$, $L^{m-1}R^{m-1}$ ($4 \mid n$), $n{=}6$ $LRRR$ & All-$m$ $L^{m-1}R^{m-1}$ (closing $n \equiv 2 \bmod 4$), odd-$m$ $L^m R^{m-2}$, $K_8$ single-switch ($C$-$I$-$C$), Klein-$4$ $LL(RL)^{m-2}$, $n\binom{n-2}{k}$, $K_4, K_6$ (Thms.~\ref{thm:decomp-pos}--\ref{thm:decomp-neg}) & Multi-switch convex characterization for $n \ge 8$; GP Conj.~4.4 ($n \ge 10$) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+More concretely:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Subquadratic convex coverings (Section~\ref{sec:covering}, Theorem~\ref{thm:convex-cover}):} On every strictly convex $n$-point set $S$ ($n \ge 3$) and for every turning code $w \in \{L, R\}^{n-2}$, at most $84 n (\lfloor \log_2 n \rfloor + 1)$ spanning paths of code $w$ cover all $\binom{n}{2}$ edges of $K_n[S]$, resolving Conjecture~4.3 on convex point sets. One cyclic peeling orbit covers chord length $1$ and every chord $d$ aligned with a letter switch $w_{d-2} \ne w_{d-1}$, while missed equal-bigram chords inside each quarter-octave band are covered in constant batches by a two-arc alternating gadget.
+  \item \textbf{Computer-free general-position upper bounds (Section~\ref{sec:bounds}, Theorem~\ref{thm:four-block}):} From a single five-point polynomial determinant identity and a $64$-case tournament check on $\mathrm{Fin}\,4$, we prove without order-type enumeration that for every $n \ge 4$, every general-position $n$-point set $S$, and every $w \in \{L, R\}^{n-2}$ ($q = \lfloor(n-2)/4\rfloor$, $r = (n-2) \bmod 4$), $\mathrm{freq}_S(w)$ is bounded above by $n! (5/24)^q$ ($r = 0$), $n! (5/24)^{q-1}/6$ ($r = 1$), $n! (5/24)^q/2$ ($r = 2$), and $n! (5/24)^q/3$ ($r = 3$). Compared at finite $n$ against Theorem~1.3's one-anchor computer-free bound $n!/2^{\lfloor(n-1)/2\rfloor}$, this refined bound is strictly smaller at $n = 6, 8, 10$ ($150 < 180$, $4{,}200 < 5{,}040$, $157{,}500 < 226{,}800$) and for every $n \ge 12$, whereas $n \in \{5, 7, 9, 11\}$ favors the one-anchor bound ($30$ vs.\ $40$ at $n = 5$; $630$ vs.\ $840$ at $n = 7$) and the $3{,}315$-order-type computer-assisted base $(720/61)^{1/6} \approx 1.508369$ remains tighter asymptotically than $(24/5)^{1/4} \approx 1.480166$.
+  \item \textbf{Walsh--Fourier symmetry and the $n = 8$ threshold (Section~\ref{sec:bounds}, Theorem~\ref{thm:walsh}):} Expanding $\mathrm{freq}_S(w)$ in the Walsh--Fourier basis over $\{+1, -1\}^{n-2}$, adjacent vertex swaps and palindromic subpath reversals force all odd-degree Walsh--Fourier coefficients to vanish for $3 \le n \le 7$, yielding $\mathrm{freq}_S(w) = \mathrm{freq}_S(\widetilde{w}) = \mathrm{freq}_S(w^{\mathrm{rev}}) = \mathrm{freq}_S(\bar{w})$ across all general-position sets of size at most $7$ (and $\mathrm{freq}_S(L\text{-zigzag}) = \mathrm{freq}_S(R\text{-zigzag})$ for all odd $n \ge 3$). An integer $8$-point set \texttt{witnessS8} achieves $72 \ne 68$ on $LRLRLR$ vs.\ $RLRLRL$, establishing $n = 8$ (cf.\ Figure~2 of~\cite{Antic2026}) as the exact onset of complement asymmetry.
+  \item \textbf{Convex $K_{2m}$ decompositions, obstructions, and classifications (Section~\ref{sec:decomp}, Theorems~\ref{thm:decomp-pos}--\ref{thm:decomp-neg}):} Beyond formalizing Walecki zigzags and Theorem~1.7 ($L^{2m-2}$), we construct antipodal half-turn terraces decomposing convex $K_{2m}$ into $L^{m-1}R^{m-1}$ for all $m \ge 2$ (closing $n \equiv 2 \pmod 4$), piecewise-affine Walecki relabelings realizing $L^m R^{m-2}$ and $L^{m-2} R^m$ for odd $m \ge 3$, and two-arc $C$-$I$-$C$ decompositions resolving all single-switch codes $L^a R^{6-a}$ on $K_8$ (including $a \in \{2, 4\}$, where rotational templates fail). On the negative and enumerative side, we prove non-decomposability of $LL(RL)^{m-2}$ and its four-code Klein-$4$ orbit for all $m \ge 3$, the exact convex count $n\binom{n-2}{k}$ for single-equal-pair near-zigzag codes, and exact classifications on convex $K_4$ ($4/4$) and $K_6$ ($10/16$, iff $\mathrm{switches}(w) \ne 2$, ruling out $LRRL$ and $RLLR$ beyond Proposition~1.8).
+\end{enumerate}
+
+\paragraph{Prior work and commented e-print observations.} Alongside the compiled statements of~\cite{Antic2026}, the public \texttt{arXiv:2612.11185v1} LaTeX source contains commented-out draft passages (lines~392 and 1063--1173 of \texttt{combined\_2612\_11185.tex}) recording coprime modular-multiplier Walecki relabelings $M_a(x) = ax \bmod n$ (\texttt{tc:thm:multipliers}), balanced two-run decompositions $L^{n/2-1}R^{n/2-1}$ when $4 \mid n$ (\texttt{tc:cor:two-runs}), the non-affine $n = 6$ $LRRR$ relabeling, convex Klein-$4$ symmetry remarks, and an $n = 9$ order-type note. We credit all of these passages explicitly alongside the cyclic-descent correspondence of Ramassamy~\cite{Ramassamy2018} (with Niven~\cite{Niven1968} and de~Bruijn~\cite{deBruijn1970}), the monotone-path covering framework of Dumitrescu, Pach, Saghafian, and Scott~\cite{DPSS2026}, Walecki's Hamiltonian path decomposition~\cite{Lucas1892,Alspach2008} (formalized for abstract complete graphs in Palomar entry \texttt{PALOMAR-2026-11-08-000007-v1}), and cyclic terraces and sequencings of Williams~\cite{Williams1949}, Bailey~\cite{Bailey1984,BaileyOllisPreece2003}, and Ollis~\cite{Ollis2005,Ollis2013}; see Section~\ref{sec:related}. Outside the theorems proved here, general-position Conjectures~4.1, 4.2, 4.3 (for arbitrary codes), and~4.4 remain open.
+
+\section{Definitions, Conventions, and the Convex Cyclic Bridge}\label{sec:defs}
+
+Throughout, $\mathbb{N} = \{0, 1, 2, \dots\}$, and $\mathrm{Fin}\,n = \{0, 1, \dots, n - 1\}$ shifts the $1$-based path indices of~\cite{Antic2026} by $-1$. We write $\mathrm{Turn} = \{L, R\}$ for the two-letter turn alphabet.
+
+\begin{definition}[Planar orientation, general position, and turning codes]\label{def:planar}
+For $p = (p_1, p_2)$, $q = (q_1, q_2)$, and $r = (r_1, r_2)$ in $\mathbb{R}^2$, define the signed area determinant
+\[
+  [p, q, r] = \mathrm{orient2D}(p, q, r) := (q_1 - p_1)(r_2 - p_2) - (q_2 - p_2)(r_1 - p_1),
+\]
+and set $\mathrm{planarTurn}(p, q, r) := L$ if $[p, q, r] > 0$ and $R$ otherwise. An indexed family $S : \mathrm{Fin}\,n \to \mathbb{R}^2$ is in \emph{general position} (\texttt{InGeneralPosition S}) if $S$ is injective and $[S(i), S(j), S(k)] \ne 0$ for all pairwise distinct $i, j, k \in \mathrm{Fin}\,n$ (injectivity prevents coincident points at $n = 2$, where the three-point clause is vacuous). Each permutation $\pi \in S_n = \mathrm{Equiv.Perm}(\mathrm{Fin}\,n)$ represents the directed spanning path $(S(\pi(0)), \dots, S(\pi(n-1)))$ with turning code $\mathrm{turningCode}(S, \pi) : \mathrm{Fin}\,(n - 2) \to \mathrm{Turn}$ given by
+\[
+  \mathrm{turningCode}(S, \pi)(i) := \mathrm{planarTurn}\bigl(S(\pi(i)),\, S(\pi(i+1)),\, S(\pi(i+2))\bigr),
+\]
+and undirected edge set $\mathrm{pathEdges}(\pi) = \{\{\pi(i), \pi(i+1)\} : 0 \le i < n - 1\} \subseteq \mathrm{Sym2}(\mathrm{Fin}\,n)$. The realization count of $w : \mathrm{Fin}\,(n - 2) \to \mathrm{Turn}$ on $S$ is $\mathrm{freq}_S(w) = \texttt{gpFreq}(S, w) := |\{\pi \in S_n : \mathrm{turningCode}(S, \pi) = w\}|$.
+\end{definition}
+
+\begin{definition}[Convex position, cyclic turns, coverings, and decompositions]\label{def:convex}
+A family $S : \mathrm{Fin}\,n \to \mathbb{R}^2$ is in \emph{strictly convex counterclockwise position} (\texttt{InConvex\allowbreak CCW\allowbreak Position S}) if $S$ is in general position and $[S(a), S(b), S(c)] > 0$ whenever $0 \le a < b < c < n$. On $\mathrm{Fin}\,n$, define
+\[
+  \mathrm{convexTurn}(a, b, c) := \begin{cases} L & \text{if } ((b + n - a) \bmod n) < ((c + n - a) \bmod n), \\ R & \text{otherwise,} \end{cases}
+\]
+and $\mathrm{convexTurningCode}(\pi)(i) := \mathrm{convexTurn}(\pi(i), \pi(i+1), \pi(i+2))$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Code $w$ \emph{covers $K_n[S]$ within $M$ paths} (\texttt{GP\allowbreak CoveredBy S w M}; combinatorial analogue \texttt{Convex\allowbreak CoveredBy n w M}) if $S$ is in general position and there exist $m \le M$ and $P : \mathrm{Fin}\,m \to S_n$ such that $\mathrm{turningCode}(S, P_j) = w$ for all $j$ and every undirected edge $\{u, v\}$ ($u \ne v$) lies in $\bigcup_{j=0}^{m-1} \mathrm{pathEdges}(P_j)$.
+  \item Code $w$ \emph{decomposes} convex $K_n$ (\texttt{Convex\allowbreak Decomposable n w}; geometric analogue \texttt{GP\allowbreak Decomposable S w}) if $n > 0$ is even and there exist $P : \mathrm{Fin}\,(n/2) \to S_n$ with $\mathrm{convexTurningCode}(P_j) = w$ whose edge sets $\mathrm{pathEdges}(P_j)$ are pairwise disjoint and cover all $\{u, v\}$ ($u \ne v$). Conjoining $n > 0$ rules out the degenerate empty case $n = 0$.
+\end{enumerate}
+\end{definition}
+
+For $w : \mathrm{Fin}\,k \to \mathrm{Turn}$, we write $\widetilde{w} = \texttt{compCode}(w)$ for letterwise $L \leftrightarrow R$ exchange, $w^{\mathrm{rev}} = \texttt{revCode}(w)$ for $i \mapsto w(k - 1 - i)$, and $\bar{w} = \texttt{revCompCode}(w) = \widetilde{w^{\mathrm{rev}}}$ for reverse-complement. The standard codes on $\mathrm{Fin}\,(n - 2)$ are $\texttt{zigzagCode}(n)(i) = L$ if $2 \mid i$ else $R$, $\texttt{allLeftCode}(n)(i) = L$, and the single-switch word $\texttt{twoRunCode}(a, b) = L^a R^b$ on $\mathrm{Fin}\,(a + b)$.
+
+\begin{proposition}[Parabola witness, planar-to-cyclic bridge, and Klein-$4$ invariance]\label{prop:bridge}
+Let $n \ge 3$ and define $\texttt{parabolaSet}(n)(i) := (i, i^2) \in \mathbb{R}^2$ for $i \in \mathrm{Fin}\,n$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For all $a, b, c \in \mathrm{Fin}\,n$, $[\texttt{parabolaSet}(n)(a), \texttt{parabolaSet}(n)(b), \texttt{parabolaSet}(n)(c)] = (b - a)(c - a)(c - b)$, so $\texttt{parabolaSet}(n)$ satisfies \texttt{InConvex\allowbreak CCW\allowbreak Position} for every $n \ge 3$.
+  \item For every $S : \mathrm{Fin}\,n \to \mathbb{R}^2$ satisfying \texttt{InConvex\allowbreak CCW\allowbreak Position S} and every $\pi \in S_n$, $\mathrm{turningCode}(S, \pi)$ equals $\mathrm{convexTurningCode}(\pi)$. Consequently, for $n \ge 4$, \texttt{Convex\allowbreak Decomposable n w} implies \texttt{GP\allowbreak Decomposable S w}, and \texttt{Convex\allowbreak CoveredBy n w M} implies \texttt{GP\allowbreak CoveredBy S w M}.
+  \item For every $n \in \mathbb{N}$ and $w : \mathrm{Fin}\,(n - 2) \to \mathrm{Turn}$, \texttt{Convex\allowbreak Decomposable n w} holds if and only if it holds for $\widetilde{w}$, $\bar{w}$, and $w^{\mathrm{rev}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) is the $3 \times 3$ Vandermonde polynomial identity $(b - a)(c^2 - a^2) - (b^2 - a^2)(c - a) = (b - a)(c - a)(c - b)$, which is nonzero for distinct indices and strictly positive whenever $a < b < c$. For~(ii), cyclic permutation and swapping of the last two arguments show that for any pairwise distinct $a, b, c \in \mathrm{Fin}\,n$, $[S(a), S(b), S(c)] > 0$ holds iff $(a < b < c) \lor (b < c < a) \lor (c < a < b)$, which holds iff the positive residue $(b - a) \bmod n$ precedes $(c - a) \bmod n$ in $\{1, \dots, n - 1\}$. Applying this to consecutive path triples $(\pi(i), \pi(i+1), \pi(i+2))$ equates $\mathrm{turningCode}(S, \pi)$ with $\mathrm{convexTurningCode}(\pi)$ and transports both path decompositions and edge coverings directly to $S$. For~(iii), reversing traversal order $\pi \mapsto \pi \circ \mathrm{revOrder}$ preserves $\mathrm{pathEdges}$ and sends $w$ to $\bar{w}$, while cyclic reflection $x \mapsto (-x) \bmod n$ induces a bijection on $E(K_n)$ reversing cyclic orientation and sending $w$ to $\widetilde{w}$; their composition yields $w^{\mathrm{rev}}$.
+\end{proof}
+
+\section{Subquadratic Convex Coverings and Conjecture 4.3}\label{sec:covering}
+
+On $\mathrm{Fin}\,n$, the circular chord length of an edge $\{u, v\}$ ($u \ne v$) is $\mathrm{chordLen}(u, v) := \min((v - u) \bmod n, (u - v) \bmod n) \in \{1, \dots, \lfloor n/2 \rfloor\}$. Write $\mathrm{HasChord}(\pi, d)$ if $\mathrm{chordLen}(\pi(i), \pi(i+1)) = d$ for some $0 \le i < n - 1$, and $\mathrm{ConvexOrbitCover}(n, w, K)$ if at most $K$ seed permutations $\pi^{(1)}, \dots, \pi^{(m)} \in S_n$ realize $\mathrm{convexTurningCode}(\pi^{(r)}) = w$ and collectively satisfy $\forall d \in \{1, \dots, \lfloor n/2 \rfloor\},\, \exists r,\, \mathrm{HasChord}(\pi^{(r)}, d)$. Because cyclic shifts $x \mapsto (x + s) \bmod n$ preserve $\mathrm{convexTurningCode}$ and act transitively on chords of length $d$, $\mathrm{ConvexOrbitCover}(n, w, K)$ yields $\mathrm{ConvexCoveredBy}(n, w, K n)$.
+
+\begin{lemma}[Circle peeling, switch-chord localization, and single-chord splice]\label{lem:peeling-chords}
+Let $n \ge 3$ and $w : \mathrm{Fin}\,(n - 2) \to \mathrm{Turn}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item The cyclic peeling permutation $\pi_{\mathrm{peel}} = \texttt{peelPerm}(n, w)$ starting at $0$ and peeling the left or right endpoint of the unvisited interval $[a_t, b_t] \subseteq \{1, \dots, n - 1\}$ according as $w_t = L$ or $w_t = R$ satisfies $\mathrm{convexTurningCode}(\pi_{\mathrm{peel}}) = w$, realizes chord $d = 1$ at step $0 \to 1$, and realizes $\mathrm{HasChord}(\pi_{\mathrm{peel}}, d)$ for every $2 \le d \le \lfloor n/2 \rfloor$ such that $w_{d-2} \ne w_{d-1}$ or (when $n - d \le n - 2$) $w_{n-d-2} \ne w_{n-d-1}$.
+  \item For every $1 \le d \le \lfloor n/2 \rfloor$, there exists $\pi \in S_n$ with $\mathrm{convexTurningCode}(\pi) = w$ and $\mathrm{HasChord}(\pi, d)$. Consequently, if $w$ has at most $c$ equal adjacent pairs $w_b = w_{b+1}$ ($0 \le b < n - 3$), then $\mathrm{ConvexCoveredBy}(n, w, (c + 1)n)$ holds; in particular, $\texttt{zigzagCode}(n)$ covers $K_n[S]$ in $n$ paths.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) At step $t \in \{0, \dots, n - 3\}$, the unvisited vertices form a contiguous interval $[a_t, b_t]$ of width $b_t - a_t = n - 2 - t$ inside $\{1, \dots, n - 1\}$, and $\pi_{\mathrm{peel}}(t)$ is either $a_t - 1$ (if $t = 0$ or $w_{t-1} = L$) or $b_t + 1$ (if $w_{t-1} = R$). Selecting $a_t$ when $w_t = L$ places all later vertices in $(a_t, b_t]$, which lie strictly between $a_t$ and $\pi_{\mathrm{peel}}(t)$ in counterclockwise order and produce an $L$ turn; symmetrically, selecting $b_t$ when $w_t = R$ produces an $R$ turn. Step $0 \to 1$ moves from $0$ to $1$ ($w_0 = L$) or $n - 1$ ($w_0 = R$), both of chord length $1$. Whenever $w_{j-2} \ne w_{j-1}$ ($2 \le j \le n - 2$), step $j - 1 \to j$ jumps from one end of an interval of width $n - j$ to the opposite end, realizing circular chord length $\min(j, n - j)$.
+
+(ii) If $\pi_{\mathrm{peel}}$ misses $d \in \{2, \dots, \lfloor n/2 \rfloor\}$, then $w_{d-2} = w_{d-1}$. Up to cyclic reflection $x \mapsto (-x) \bmod n$, assume $w_{d-2} = w_{d-1} = L$. Using reversed peeling $\texttt{endPerm}$ to end a prefix path at a prescribed boundary vertex: if $d = 2$ or $w_{d-3} = L$, run $\texttt{endPerm}$ on $\{2, \dots, d\}$ ending at $d$, traverse $d \to 0 \to 1$ (realizing chord $d$ on $d \to 0$ with $L$ turns at both $d$ and $0$), and finish by peeling $\{1\} \cup \{d + 1, \dots, n - 1\}$ from $1$; if $d \ge 3$ and $w_{d-3} = R$, run $\texttt{endPerm}$ on $\{d, \dots, 2d - 2\}$ ending at $d$ (so the predecessor $> d$ makes $(> d, d, 0)$ an $R$ turn), traverse $d \to 0 \to 1$, and peel $\{1, \dots, d - 1\} \cup \{2d - 1, \dots, n - 1\}$ from $1$. Taking $\pi_{\mathrm{peel}}$ plus one single-chord orbit per equal adjacent pair gives $(c + 1)n$ paths.
+\end{proof}
+
+To compress long runs of equal turns without paying $O(n)$ orbits, we decouple consecutive turns across two disjoint circular arcs.
+
+\begin{lemma}[Two-arc turn decoupling and bipartite $(L, L)$-batch gadget]\label{lem:twoarc}
+If $a_1, a_2, b_1, b_2 \in \mathrm{Fin}\,n$ satisfy $a_1 < b_1$, $a_2 < b_1$, $a_2 < b_2$, $a_1 \ne a_2$, and $b_1 \ne b_2$, then
+\[
+  \mathrm{convexTurn}(a_1, b_1, a_2) = L \iff a_2 < a_1 \quad\text{and}\quad \mathrm{convexTurn}(b_1, a_2, b_2) = L \iff b_2 < b_1.
+\]
+Consequently, for $n \ge 128$, whenever $m_{\mathrm{start}} \ge 4$, $K \ge 2$, $8K + 16 \le \lfloor n/2 \rfloor$, and $m_{\mathrm{start}} + 2K + 2 \le \lfloor n/2 \rfloor$ frame a window of $w$ bounded by $(w_{m_{\mathrm{start}}-2}, w_{m_{\mathrm{start}}-1}) = (L, L)$ and $(w_{m_{\mathrm{start}}+2K}, w_{m_{\mathrm{start}}+2K+1}) = (L, L)$, any descending sequence of target chords $d_1 > \dots > d_r$ in $[d_{\min}, d_{\max}] \subseteq [2K + 4, \lfloor n/2 \rfloor]$ assigned to interior $(L, L)$ slots $(w_{m_{\mathrm{start}}+2u}, w_{m_{\mathrm{start}}+2u+1}) = (L, L)$ ($0 \le u < K - 1$) is simultaneously realized by a single permutation $\pi \in S_n$ with $\mathrm{convexTurningCode}(\pi) = w$ (Figure~\ref{fig:twoarc}).
+\end{lemma}
+
+\begin{proof}
+Because $0 \le a_1, a_2 < b_1, b_2 < n$, going counterclockwise from $a_1$ visits $(a_1, b_1)$ before $(b_1, n) \cup [0, a_1)$: thus $b_1$ precedes $a_2$ counterclockwise from $a_1$ iff $a_2 < a_1$. Symmetrically, going counterclockwise from $b_1$ visits $(b_1, n) \cup [0, a_2]$ before $(a_2, b_1)$, so $a_2$ precedes $b_2$ counterclockwise from $b_1$ iff $b_2 < b_1$.
+
+For the batch gadget (\texttt{bipartite\_ll\_batch\_exists}), maintain four pointers $[\mathrm{lo}_A, \mathrm{hi}_A] \subseteq [1, 3K + 2]$ and $[\mathrm{lo}_B, \mathrm{hi}_B] \subseteq [3K + 6, 3K + 2 + d_{\max}]$ across $t = 0, \dots, K - 1$. At ordinary steps, peel $\mathrm{hi}_A$ (if $w_{m_{\mathrm{start}}+2t} = L$) or $\mathrm{lo}_A$ (if $R$) on arc~$A$, and peel $\mathrm{hi}_B$ or $\mathrm{lo}_B$ on arc~$B$, shrinking each active interval width by $1$. At a designated $(L, L)$ slot $u$ with target $d = d_i \ge 2K + 4$, emit
+\[
+  a_u := \min(\mathrm{hi}_A,\, \mathrm{hi}_B - d), \qquad b_u := a_u + d,
+\]
+and update $\mathrm{hi}_A' := a_u - 1$, $\mathrm{hi}_B' := b_u - 1$. Because $d_i$ is strictly decreasing across designated slots and ordinary steps decrement $\mathrm{hi}_A$ and $\mathrm{hi}_B$ by at most $1$ per step, inductive slack invariants keep $\mathrm{lo}_A \le a_u \le \mathrm{hi}_A$ and $\mathrm{lo}_B \le b_u \le \mathrm{hi}_B$, so all future vertices of $A$ lie strictly below $a_u$, all future vertices of $B$ lie strictly below $b_u$, both turns at $b_{u-1} \to a_u \to b_u \to a_{u+1}$ equal $L$ by two-arc decoupling, and $b_u - a_u = d$. Prefix vertices before $m_{\mathrm{start}}$ and suffix vertices after $m_{\mathrm{start}} + 2K$, together with unused interior gap vertices inside $A$ and $B$, are swept by reversed peeling into $0 \to a_0$ and forward peeling out of the hull bridge $(c, c + 1)$ above $\max B \le 3K + 2 + \lfloor n/2 \rfloor < n - 3$.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=0.40cm and 0.42cm, >=Stealth, every node/.style={font=\scriptsize}]
+  \node[draw, thick, rounded corners=2pt, fill=gray!12, align=center, text width=1.35in, inner sep=4.5pt] (pref) {
+    \textbf{1. Reversed Prefix}\\
+    $\texttt{endPerm}$ onto $0 \to a_0$\\
+    entry $(L, L)$ at $m_{\mathrm{start}}$
+  };
+  \node[draw, thick, rounded corners=2pt, fill=blue!10, align=center, text width=2.20in, inner sep=4.5pt, right=of pref] (gad) {
+    \textbf{2. Two-Arc Alternating Gadget}\\
+    Arc $A \subseteq [1, 3K{+}2]$, Arc $B \subseteq [3K{+}6, \dots]$\\
+    $(L, L)$ slot: $a_u = \min(\mathrm{hi}_A, \mathrm{hi}_B - d_i)$\\
+    target chord: $b_u = a_u + d_i$
+  };
+  \node[draw, thick, rounded corners=2pt, fill=green!12, align=center, text width=1.40in, inner sep=4.5pt, right=of gad] (suf) {
+    \textbf{3. Bridge \& Suffix Peel}\\
+    exit $(L, L)$ via $(c, c{+}1)$\\
+    $\texttt{peelPerm}$ on remaining set
+  };
+  \draw[->, thick] (pref.east) -- (gad.west);
+  \draw[->, thick] (gad.east) -- (suf.west);
+\end{tikzpicture}
+\caption{Three-stage path decomposition in Lemma~\ref{lem:twoarc} realizing a descending batch of target chord lengths $b_u - a_u = d_i$ within a single cyclic orbit of turning code $w$.}\label{fig:twoarc}
+\end{figure}
+
+\begin{theorem}[Subquadratic $O(n \log n)$ covering on convex point sets]\label{thm:convex-cover}
+For every $n \ge 3$, every point set $S : \mathrm{Fin}\,n \to \mathbb{R}^2$ satisfying \texttt{InConvexCCWPosition S}, and every turning code $w : \mathrm{Fin}\,(n - 2) \to \mathrm{Turn}$, $K_n[S]$ is covered by at most $84 n (\lfloor \log_2 n \rfloor + 1)$ spanning paths with turning code $w$ (\texttt{gpCoveredBy\_convex\_n\_log\_n}). In particular, Conjecture~4.3 of~\cite{Antic2026} holds on all strictly convex point sets.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:bridge}(ii) and cyclic orbit expansion, it suffices to establish \texttt{Convex\allowbreak Orbit\allowbreak Cover} with orbit budget $K = 84(\lfloor \log_2 n \rfloor + 1)$. If $3 \le n < 128$, then $\lfloor n/2 \rfloor \le 63 \le 84(\lfloor \log_2 n \rfloor + 1)$, so Lemma~\ref{lem:peeling-chords}(ii) covers each chord $1 \le d \le \lfloor n/2 \rfloor$ individually. Assume $n \ge 128$. Chords $1 \le d < 64$ take at most $63$ single-chord orbits. Partition $[64, \lfloor n/2 \rfloor]$ into dyadic octaves $[2^e, 2^{e+1})$ for $6 \le e < \lfloor \log_2 n \rfloor$, and split each octave into four quarter-octave bands $[(4 + j)W, (5 + j)W)$ ($0 \le j < 4$) of even width $W = 2^{e-2} \ge 16$, where $4W = 2^e$. Within each quarter-octave band:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item One peeling orbit $\pi_{\mathrm{peel}}$ covers every chord $d$ in the band except those with $w_{d-2} = w_{d-1}$.
+  \item Partition the remaining equal-bigram chords $d$ in the band into four classes according to $(\mathrm{parity}(d - 2) \in \{0, 1\},\, w_{d-2} \in \{L, R\})$. If a class has size $s \le 5$, cover it with $s \le 5$ single-chord orbits from Lemma~\ref{lem:peeling-chords}(ii). If $s \ge 6$, let $b_{\mathrm{lo}} < b_{\mathrm{hi}}$ be its extreme bigram indices ($b = d - 2$); because both lie in a band of width $W$ and share parity, $m_{\mathrm{start}} = b_{\mathrm{lo}} + 2$ and $2K = b_{\mathrm{hi}} - b_{\mathrm{lo}} - 2$ satisfy $2K \le W - 4$ and $8K + 16 \le 4W \le (4 + j)W \le \lfloor n/2 \rfloor$. Since $s \ge 6$ gives $s - 3 \ge 3$ interior slots ($K \ge 4$), applying Lemma~\ref{lem:twoarc} twice (directly for $L$, and conjugated by reflection $x \mapsto (-x) \bmod n$ for $R$) covers the $s - 3$ largest chords in one descending batch and the $3$ smallest chords in a second descending batch, using $2 \le 5$ orbits.
+\end{enumerate}
+Hence each quarter-octave band uses at most $1 + 4 \times 5 = 21$ orbits and each octave uses at most $4 \times 21 = 84$ orbits, totaling $63 + (\lfloor \log_2 n \rfloor - 6) \cdot 84 \le 84(\lfloor \log_2 n \rfloor + 1)$ orbits.
+\end{proof}
+
+\section{Computer-Free Universal Frequency Bounds and Walsh--Fourier Symmetry}\label{sec:bounds}
+
+We turn to arbitrary point sets $S : \mathrm{Fin}\,n \to \mathbb{R}^2$ satisfying \texttt{InGeneralPosition S}.
+
+\begin{lemma}[Five-point determinant identity and $2$-, $3$-, $4$-point continuation bounds]\label{lem:five-pt}
+For all $p, s_2, a, b, c \in \mathbb{R}^2$,
+\begin{equation}\label{eq:plucker}
+  [s_2, b, c]\,[p, s_2, a] + [s_2, c, a]\,[p, s_2, b] + [s_2, a, b]\,[p, s_2, c] = 0.
+\end{equation}
+Consequently, for any injective $Q : \mathrm{Fin}\,(b + 2) \to \mathbb{R}^2$ in general position with fixed initial edge $(s_1, s_2) = (Q(0), Q(1))$ and any target turn block $t : \mathrm{Fin}\,b \to \mathrm{Turn}$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item ($b = 2$, $m = 4$): at most $1$ of the $2! = 2$ permutations of $\{2, 3\}$ realizes $t$;
+  \item ($b = 3$, $m = 5$, \texttt{lemma\_3\_1\_three\_point\_cont\_le\_two}): at most $2$ of the $3! = 6$ permutations of $\{2, 3, 4\}$ realize $t$;
+  \item ($b = 4$, $m = 6$, \texttt{lemma\_3\_2\_four\_point\_cont\_le\_five}): at most $5$ of the $4! = 24$ permutations of $\{2, 3, 4, 5\}$ realize $t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Identity~\eqref{eq:plucker} expands as a polynomial identity in ten real coordinates (\texttt{orient2D\_\allowbreak five\_\allowbreak point\_\allowbreak id}, proved by \texttt{ring}).
+
+(i) Let $\{u, v\} = \{Q(2), Q(3)\}$. If $u$ and $v$ lie on opposite sides of $\overrightarrow{s_1 s_2}$, $(s_1, s_2, u)$ and $(s_1, s_2, v)$ have opposite initial turns $t_0$; if they lie on the same side, $[s_2, u, v] = -[s_2, v, u] \ne 0$ gives opposite second turns $t_1$.
+
+(ii) For each choice of $x_1 \in \{a, b, c\} = \{Q(2), Q(3), Q(4)\}$, part~(i) applied to anchors $(s_2, x_1)$ allows at most $1$ ordering of $\{a, b, c\} \setminus \{x_1\}$ matching $(t_1, t_2)$, giving at most $3$ continuations. Suppose all $3$ choices of $x_1$ succeeded. Relabel $\{a, b, c\}$ cyclically so $\varepsilon_2 [a, b, c] > 0$, where $\varepsilon_r = +1$ for $t_r = L$ and $-1$ for $t_r = R$. Then the three continuations must be $(a, b, c)$, $(b, c, a)$, and $(c, a, b)$. Matching $t_1$ forces $\varepsilon_1 [s_2, a, b], \varepsilon_1 [s_2, b, c], \varepsilon_1 [s_2, c, a] > 0$, while matching $t_0$ forces $\varepsilon_0 [s_1, s_2, a], \varepsilon_0 [s_1, s_2, b], \varepsilon_0 [s_1, s_2, c] > 0$. Evaluating~\eqref{eq:plucker} at $p = s_1$ and multiplying by $\varepsilon_0 \varepsilon_1$ expresses $0$ as a sum of three strictly positive real products, a contradiction.
+
+(iii) Let $T = \{Q(2), Q(3), Q(4), Q(5)\}$ and orient the tournament $D$ on $T$ by $x \to y \iff \varepsilon_1 [s_2, x, y] > 0$, so $\sum_{x \in T} d^+(x) = \binom{4}{2} = 6$. For each $x \in T$, let $f(x)$ be the number of valid continuations $(x_2, x_3, x_4)$ of $T \setminus \{x\}$ after $(s_2, x)$: every valid second point $x_2$ satisfies $x \to x_2$ and leaves at most $1$ ordering of $T \setminus \{x, x_2\}$ matching $t_3$, so $f(x) \le d^+(x)$, while part~(ii) on anchors $(s_2, x)$ gives $f(x) \le 2$. Setting $T_+ = \{x \in T : \varepsilon_0 [s_1, s_2, x] > 0\}$, the total continuation count is $\sum_{x \in T_+} f(x) \le \sum_{x \in T_+} \min(2, d^+(x))$. If $|T_+| \le 3$, this sum can reach $6$ only if $|T_+| = 3$ (say $T_+ = \{a, b, c\}$) with $d^+(a) = d^+(b) = d^+(c) = 2$ and $d^+(d) = 0$ for the fourth point $d$, forcing a directed $3$-cycle on $\{a, b, c\}$ alongside $a, b, c \to d$; evaluating~\eqref{eq:plucker} at $p = d$ using $[d, s_2, u] = [s_2, u, d]$ yields three strictly positive products summing to $0$, contradiction. If $|T_+| = 4$,~\eqref{eq:plucker} at $p = s_1$ rules out directed $3$-cycles in $D$; across all $2^6 = 64$ tournaments on $\mathrm{Fin}\,4$ (\texttt{fin4\_\allowbreak acyclic\_\allowbreak tournament\_\allowbreak has\_\allowbreak outDeg\_\allowbreak three}), every $3$-cycle-free tournament has a vertex $x^\ast$ with $d^+(x^\ast) = 3$, leaving $\sum_{y \ne x^\ast} d^+(y) = 6 - 3 = 3$ and giving $\sum_{x \in T} \min(2, d^+(x)) \le \min(2, 3) + \sum_{y \ne x^\ast} d^+(y) = 2 + 3 = 5$.
+\end{proof}
+
+\begin{theorem}[Computer-free universal general-position upper bounds]\label{thm:four-block}
+Let $S : \mathrm{Fin}\,n \to \mathbb{R}^2$ satisfy \texttt{InGeneralPosition S} and let $w : \mathrm{Fin}\,(n - 2) \to \mathrm{Turn}$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For $n \ge 3$, $\mathrm{freq}_S(w) \cdot 2^{\lfloor(n-2)/2\rfloor} \le n!$ (\texttt{universal\_\allowbreak pairing\_\allowbreak freq\_\allowbreak le}).
+  \item For $n \ge 4$, $\mathrm{freq}_S(w) \cdot 3^{\lfloor(n-2)/3\rfloor} \le n!$ (base $3^{1/3} \approx 1.442250$, \texttt{universal\_\allowbreak three\_\allowbreak block\_\allowbreak freq\_\allowbreak le}) and $\mathrm{freq}_S(w) \cdot 24^{\lfloor(n-2)/4\rfloor} \le n! \cdot 5^{\lfloor(n-2)/4\rfloor}$ (base $(24/5)^{1/4} \approx 1.480166$, \texttt{universal\_\allowbreak four\_\allowbreak block\_\allowbreak freq\_\allowbreak le}).
+  \item Writing $q = \lfloor(n-2)/4\rfloor$ and $r = (n - 2) \bmod 4$ for $n \ge 4$ (\texttt{universal\_\allowbreak four\_\allowbreak block\_\allowbreak freq\_\allowbreak refined}):
+  \[
+    \mathrm{freq}_S(w) \le \begin{cases}
+      \lfloor n! \cdot 5^q / 24^q \rfloor & (r = 0), \\
+      \lfloor n! \cdot 5^{q-1} / (6 \cdot 24^{q-1}) \rfloor & (r = 1,\; q \ge 1), \\
+      \lfloor n! \cdot 5^q / (2 \cdot 24^q) \rfloor & (r = 2), \\
+      \lfloor n! \cdot 5^q / (3 \cdot 24^q) \rfloor & (r = 3).
+    \end{cases}
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $m + b \le n$ with $m \ge 2$ and $b \in \{2, 3, 4\}$, embedding $S_b$ on index block $\{m, \dots, m + b - 1\}$ partitions $S_n$ into right cosets $\pi_0 H$ of size $b!$ preserving $(\pi(0), \dots, \pi(m-1))$. Within each coset whose prefix matches $(w_0, \dots, w_{m-3})$, Lemma~\ref{lem:five-pt} bounds the number of coset elements extending to $(w_0, \dots, w_{m+b-3})$ by $1/2$, $2/6 = 1/3$, or $5/24$ of the coset size. Iterating from $m = 2$ in steps of $b = 2, 3, 4$ proves~(i) and~(ii). For~(iii), when $r \in \{0, 2, 3\}$ append zero, one $2$-block ($/2$), or one $3$-block ($/3$) after $q$ four-blocks; when $r = 1$, $n \ge 4$ forces $4q + 1 = n - 2 \ge 2$ and hence $q \ge 1$ ($n \ge 7$, avoiding natural-number subtraction underflow in $q - 1$), so replacing the final $4 + 1 = 5$ vertices by a $3$-block and a $2$-block multiplies $(5/24)^{q-1}$ by $(1/3)(1/2) = 1/6 < 5/24$.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Finite-$n$ comparison of computer-free upper bounds on $\mathrm{freq}_S(w)$, including Theorem~1.3's $1$-anchor bound $\lfloor n!/2^{\lfloor(n-1)/2\rfloor}\rfloor$ ($5 \le n \le 15$).}\label{tab:bounds}
+{\scriptsize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & $n!$ & $1$-anchor (Thm.~1.3) & $2$-anchor ($\sqrt{2}$) & $3$-block ($3^{1/3}$) & Refined $4$-block \\
+\midrule
+$5$ & $120$ & $30$ & $60$ & $40$ & $40$ \\
+$6$ & $720$ & $180$ & $180$ & $240$ & $150$ \\
+$7$ & $5{,}040$ & $630$ & $1{,}260$ & $1{,}680$ & $840$ \\
+$8$ & $40{,}320$ & $5{,}040$ & $5{,}040$ & $4{,}480$ & $4{,}200$ \\
+$9$ & $362{,}880$ & $22{,}680$ & $45{,}360$ & $40{,}320$ & $25{,}200$ \\
+$10$ & $3{,}628{,}800$ & $226{,}800$ & $226{,}800$ & $403{,}200$ & $157{,}500$ \\
+$11$ & $39{,}916{,}800$ & $1{,}247{,}400$ & $2{,}494{,}800$ & $1{,}478{,}400$ & $1{,}386{,}000$ \\
+$12$ & $479{,}001{,}600$ & $14{,}968{,}800$ & $14{,}968{,}800$ & $17{,}740{,}800$ & $10{,}395{,}000$ \\
+$14$ & $87{,}178{,}291{,}200$ & $1{,}362{,}160{,}800$ & $1{,}362{,}160{,}800$ & $1{,}076{,}275{,}200$ & $788{,}287{,}500$ \\
+$15$ & $1{,}307{,}674{,}368{,}000$ & $10{,}216{,}206{,}000$ & $20{,}432{,}412{,}000$ & $16{,}144{,}128{,}000$ & $9{,}459{,}450{,}000$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+As Table~\ref{tab:bounds} illustrates, Theorem~\ref{thm:four-block}(iii) strictly improves upon Theorem~1.3's one-anchor computer-free bound at $n = 6, 8, 10$ and for every $n \ge 12$ across all four residues $r \in \{0, 1, 2, 3\}$ (since $(5/24)^2 < 1/16$ at $n = 12, 13, 14$ and $25/3456 < 1/128$ at $n = 15$, after which each $+4$ step multiplies by $5/24 < 1/4$), whereas at $n \in \{5, 7, 9, 11\}$ the one-anchor bound's extra anchor turn yields a smaller value.
+
+\begin{theorem}[General-position Walsh--Fourier symmetry and $n = 8$ threshold]\label{thm:walsh}
+Let $S : \mathrm{Fin}\,n \to \mathbb{R}^2$ satisfy \texttt{InGeneralPosition S}.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For every $n \ge 3$ and $w$, $\mathrm{freq}_S(w) = \mathrm{freq}_S(\bar{w})$; in particular, for every odd $n = 2m + 1 \ge 3$, $\mathrm{freq}_S(\texttt{zigzagCode}(n)) = \mathrm{freq}_S(\widetilde{\texttt{zigzagCode}(n)})$.
+  \item Write $\tau(L) = +1$, $\tau(R) = -1$, and $\widehat{f}_S(I) := \sum_{\pi \in S_n} \prod_{i \in I} \tau(\mathrm{turningCode}(S, \pi)(i))$ for $I \subseteq \mathrm{Fin}\,(n - 2)$. For every $3 \le n \le 7$ and every odd-sized subset $I \subseteq \mathrm{Fin}\,(n - 2)$, $\widehat{f}_S(I) = 0$. Consequently, for all $3 \le n \le 7$ and all $w : \mathrm{Fin}\,(n - 2) \to \mathrm{Turn}$,
+  \[
+    \mathrm{freq}_S(w) = \mathrm{freq}_S(\widetilde{w}) = \mathrm{freq}_S(w^{\mathrm{rev}}) = \mathrm{freq}_S(\bar{w}).
+  \]
+  \item The single-digit integer configuration \texttt{witnessS8} given by $[(9,2),\allowbreak (3,0),\allowbreak (4,6),\allowbreak (6,0),\allowbreak (0,1),\allowbreak (2,8),\allowbreak (3,8),\allowbreak (2,7)]$ satisfies \texttt{InGeneral\allowbreak Position} and yields $\mathrm{freq}_{\texttt{witnessS8}}(LRLRLR) = 72$ vs.\ $\mathrm{freq}_{\texttt{witnessS8}}(RLRLRL) = 68$ (\texttt{exists\_\allowbreak gp\_\allowbreak eight\_\allowbreak zigzag\_\allowbreak freq\_\allowbreak ne\_\allowbreak comp}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Right-multiplying $\pi$ by index reversal $k \mapsto n - 1 - k$ sends $\mathrm{turningCode}(S, \pi)$ to $\bar{w}$; for odd $n = 2m + 1$, $\texttt{zigzagCode}(2m + 1)$ has odd length $2m - 1$, so its reverse-complement equals $\widetilde{\texttt{zigzagCode}(2m + 1)}$.
+
+(ii) Expanding the indicator of $\mathrm{turningCode}(S, \pi) = w$ over $\{+1, -1\}^{n-2}$ gives the exact integer identity $2^{n-2} \mathrm{freq}_S(w) = \sum_{I \subseteq \mathrm{Fin}\,(n-2)} \widehat{f}_S(I) \prod_{i \in I} \tau(w_i)$. Let $I \ne \emptyset$ have extreme elements $i_0 = \min I$ and $i_1 = \max I$.
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Left isolation:} If $i_0 + 1 \notin I$, every $j \in I \setminus \{i_0\}$ satisfies $j \ge i_0 + 2$, so transposing path positions $(i_0, i_0 + 1)$ negates $[S(\pi(i_0)), S(\pi(i_0+1)), S(\pi(i_0+2))]$ while fixing all other factors in $\widehat{f}_S(I)$, forcing $2\widehat{f}_S(I) = 0$.
+  \item \emph{Right isolation:} Symmetrically, if $i_1 - 1 \notin I$, transposing $(i_1 + 1, i_1 + 2)$ negates factor $i_1$ alone, forcing $\widehat{f}_S(I) = 0$.
+  \item \emph{Palindromic odd subsets:} If $|I|$ is odd and $i \in I \iff i_0 + i_1 - i \in I$, reversing the contiguous vertex block $[i_0, i_1 + 2]$ pairs factor $i$ with minus factor $i_0 + i_1 - i$, multiplying the product by $(-1)^{|I|} = -1$ and forcing $\widehat{f}_S(I) = 0$.
+\end{itemize}
+Every singleton $|I| = 1$ is palindromic. Any non-vanishing $|I| = 3$ must contain $i_0 + 1$ and $i_1 - 1$ by boundary isolation, forcing $I = \{a, a + 1, a + 2\}$, which is palindromic and vanishes. For $3 \le n \le 7$, $n - 2 \le 5$, and the sole odd subset of size $5$ is $\mathrm{Fin}\,5$ at $n = 7$, which is palindromic and vanishes. Since $\tau(\widetilde{w}_i) = -\tau(w_i)$ flips the sign of odd-$|I|$ terms, $2^{n-2} \mathrm{freq}_S(w) = 2^{n-2} \mathrm{freq}_S(\widetilde{w})$, whence $\mathrm{freq}_S(w) = \mathrm{freq}_S(\widetilde{w})$ and $\mathrm{freq}_S(w^{\mathrm{rev}}) = \mathrm{freq}_S(\widetilde{\bar{w}}) = \mathrm{freq}_S(\bar{w}) = \mathrm{freq}_S(w)$.
+
+(iii) At $n = 8$, the subsets $\{0, 1, 2, 4, 5\}$ and $\{0, 1, 3, 4, 5\}$ of $\mathrm{Fin}\,6$ escape both boundary isolation and palindromic symmetry. On \texttt{witnessS8}, all $56$ distinctness checks and $336$ integer orientation determinants are nonzero, and bridging $S_8$ bijectively to a duplicate-free pruned tuple tree yields exact counts $72$ and $68$.
+\end{proof}
+
+\begin{remark}[Companion $n = 8$ single-scalar law]\label{rem:scalar8}
+By the same boundary-isolation and global-reversal involutions at $n = 8$ ($n - 2 = 6$), $30$ of the $32$ odd-degree Walsh--Fourier coefficients vanish and $\widehat{f}_S(\{0,1,2,4,5\}) = -\widehat{f}_S(\{0,1,3,4,5\}) \in 32\mathbb{Z}$. Setting $\Delta(S) = \widehat{f}_S(\{0,1,3,4,5\})/32 \in \mathbb{Z}$, every $w \in \{+1, -1\}^6$ satisfies $\mathrm{freq}_S(w) - \mathrm{freq}_S(\widetilde{w}) = \Delta(S) w_0 w_1 (w_3 - w_2) w_4 w_5$ (cross-checked on \texttt{witnessS8} and Figure~2 of~\cite{Antic2026} in \texttt{verify/verify\_turning\_codes.py}).
+\end{remark}
+
+\section{Convex Path Decompositions, Obstructions, and Exact Counts}\label{sec:decomp}
+
+On $\mathbb{Z}/(2m)\mathbb{Z}$ ($m \ge 2$), step residues $d_k = (q_k - q_{k-1}) \bmod 2m \in \{1, \dots, 2m - 1\}$ of a spanning path $(q_0, \dots, q_{2m-1})$ satisfy $d_k + d_{k+1} \ne 2m$, and turn $k - 1$ equals $L$ iff $d_k + d_{k+1} \le 2m - 1$ and $R$ iff $d_k + d_{k+1} \ge 2m + 1$.
+
+\begin{theorem}[Infinite convex decomposition families and $K_8$ single-switch closure]\label{thm:decomp-pos}
+Let $m \ge 2$ and $n = 2m$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Walecki zigzags and Theorem~1.7 all-left paths:} Convex $K_{2m}$ decomposes into \texttt{zigzag\allowbreak Code}$(2m)$ via $W_j(2r) = (j - r) \bmod 2m$ and $W_j(2r + 1) = (j + 1 + r) \bmod 2m$ ($0 \le j < m$), and into \texttt{allLeft\allowbreak Code}$(2m)$ by applying the bipartite level relabeling $\sigma(i) = (m i - \min(i, 2m - 1 - i)) \allowbreak \bmod 2m$ to $W_j$.
+  \item \emph{Balanced two-run codes $L^{m-1}R^{m-1}$ for all $m \ge 2$ (\texttt{balanced\_\allowbreak two\_\allowbreak run\_\allowbreak convex\_\allowbreak decomp}):} Convex $K_{2m}$ decomposes into $L^{m-1}R^{m-1}$ (and $R^{m-1}L^{m-1}$), closing $n \equiv 2 \pmod 4$ alongside $4 \mid n$.
+  \item \emph{Piecewise-affine odd-$m$ family (\texttt{piecewise\_\allowbreak affine\_\allowbreak odd\_\allowbreak half\_\allowbreak decomp}):} For every $q \ge 1$ ($m = 2q + 1 \ge 3$, $n = 4q + 2$), convex $K_{2m}$ decomposes into $L^{2q+1}R^{2q-1}$ and $L^{2q-1}R^{2q+1}$ (and their complements).
+  \item \emph{Complete $K_8$ single-switch closure (\texttt{single\_\allowbreak switch\_\allowbreak convex\_\allowbreak decomp\_\allowbreak eight}):} Every single-switch code $L^a R^{6-a}$ ($0 \le a \le 6$) decomposes convex $K_8$, including the rotationally obstructed cases $a \in \{2, 4\}$ ($LLRRRR$ and $LLLLRR$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) In $W_j$, step $k \in \{1, \dots, 2m - 1\}$ has residue $k$ for odd $k$ and $2m - k$ for even $k$, partitioning all $m(2m - 1)$ edges across $0 \le j < m$ with alternating sums $2m - 1$ ($L$) and $2m + 1$ ($R$). Composing with $\sigma$ maps the two interleaved arcs of $W_j$ into consecutive counterclockwise levels matching~\cite[Theorem~1.7]{Antic2026}.
+
+(ii) When $m$ is even ($4 \mid n$), $\gcd(m - 1, 2m) = 1$, and multiplying $W_j$ by $m - 1 \bmod 2m$ maps steps $1, \dots, m - 1$ into $\{1, \dots, m - 1\}$, step $m$ to $m$, and steps $m + 1, \dots, 2m - 1$ into $\{m + 1, \dots, 2m - 1\}$, giving $L^{m-1}R^{m-1}$. When $m = 2q + 1 \ge 3$ is odd ($n \equiv 2 \pmod 4$), $\gcd(m - 1, 2m) = 2$, so affine multipliers fail. Instead, we build an antipodal half-turn terrace $Q_0 = (q_0, \dots, q_{2m-1})$ satisfying $q_{2m-1-k} = (q_k + m) \bmod 2m$ ($0 \le k < m$) such that $q_0, \dots, q_{m-1}$ hit every $\mathbb{Z}/m\mathbb{Z}$ coset once, $d_1, \dots, d_{m-1} \in \{1, \dots, m - 2, m + 1\}$ permute undirected chord lengths $\{1, \dots, m - 1\}$ with $d_{m-1} \le m - 1$, and $Q_j = Q_0 + j \bmod 2m$. At $m = 3$, $Q_0 = (0, 4, 5, 2, 1, 3)$ satisfies $q_{5-k} \equiv q_k + 3 \pmod{6}$ with steps $(+4, +1, +3, +5, +2)$, chord lengths $(2, 1, 3, 1, 2)$, and code $LLRR$. For $m = 2q + 1 \ge 5$, interleaving $[0, q]$ and $[q + 1, 2q]$ from their ends in $\mathbb{Z}/m\mathbb{Z}$ and multiplying by $-2 \bmod m$ (using $-2q \equiv 1 \pmod m$) produces distinct $\mathbb{Z}/m\mathbb{Z}$ residues with step differences $\{1, 1, 2, 3, \dots, m - 2\}$; lifting one $+1$ step to $m + 1 \equiv 1 \pmod m$ gives chord lengths $\{1, \dots, m - 1\}$ and pairwise sums $\le (m + 1) + (m - 2) = 2m - 1$ throughout the leading half, while antipodal symmetry forces $d_m = m$ and $d_{2m-k} = 2m - d_k$, making all trailing turns $R$ and partitioning $E(K_{2m})$ across $0 \le j < m$.
+
+(iii) Let $m = 2q + 1 \ge 3$, $A = \{-q, \dots, q\} \bmod 2m$, $B = \{q + 1, \dots, 3q + 1\} \bmod 2m$, and $\pi(x) := (2q x + \mathbf{1}_B(x)) \bmod 2m$. Since $\gcd(2q, 2m) = 2$, $2q x \bmod 2m$ bijects every $m$ consecutive residues onto the $m$ even residues, so $\pi(A)$ is even and $\pi(B)$ is odd, making $\pi \in S_{2m}$. Along $W_j$, consecutive indicator jumps $\delta_t = \mathbf{1}_B(u_t) - \mathbf{1}_B(u_{t-1})$ telescope ($\delta_t + \delta_{t+1} \in \{-1, 0, 1\}$), keeping $d_t + d_{t+1} \le 2m - 1$ for $1 \le t \le m - 2$ and $\ge 2m + 1$ for $m + 1 \le t \le 2m - 2$, while at $t = m$ every $0 \le j < m$ has $u_{2q} = j - q \in A$ and $u_{2q+1} = j + q + 1 \in B$, forcing $d_m = 1$ and $L$ turns at both $m - 1$ and $m$ ($L^m R^{m-2}$); Proposition~\ref{prop:bridge}(iii) gives $L^{m-2} R^m$.
+
+(iv) On $K_8$, $a \in \{0, 3, 6\}$ follow from~(i)--(ii), $a \in \{1, 5\}$ decompose via stride-$2$ half-orbit starter pairs $\{A_0 + 2j, B_0 + 2j : j \in \{0, 1\}\}$, and for $a = 2$ ($LLRRRR$, with $a = 4$ via Klein-$4$) partitioning $\mathbb{Z}/8\mathbb{Z}$ into $H_0 = \{0,1,2,3\}$ and $H_1 = \{4,5,6,7\}$ and alternating $K_{4,4}$ crossing edges with one upward internal step ($LL$) and two downward internal steps ($RR$) yields the four edge-disjoint paths $(7,2,3,6,4,1,0,5)$, $(4,0,3,7,5,2,1,6)$, $(1,5,6,2,0,7,4,3)$, and $(2,4,5,3,1,7,6,0)$.
+\end{proof}
+
+\begin{theorem}[Boundary near-zigzag obstructions, exact near-zigzag counts, and $K_4, K_6$ classifications]\label{thm:decomp-neg}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Klein-$4$ boundary near-zigzag obstruction:} For every $m \ge 3$ ($n = 2m \ge 6$), none of $LL(RL)^{m-2}$, $RR(LR)^{m-2}$, $(LR)^{m-2}LL$, or $(RL)^{m-2}RR$ satisfies \texttt{ConvexDecomposable (2 * m)}.
+  \item \emph{Exact convex near-zigzag count:} For every $n \ge 4$ and $1 \le k \le n - 3$, the code $w^{(k)}$ starting with $L$ whose sole equal adjacent pair is $w^{(k)}_{k-1} = w^{(k)}_k$ ($0$-indexed) has exact convex realization count $n \binom{n - 2}{k}$.
+  \item \emph{Small-$n$ convex classifications:} On convex $K_4$, all $4$ codes in $\{L, R\}^2$ are decomposable; on convex $K_6$, $w \in \{L, R\}^4$ is decomposable if and only if its switch count $|
+  \{i \in \mathrm{Fin}\,3 : w_i \ne w_{i+1}\}|$ is not $2$ ($10$ decomposable codes vs.\ $6$ impossible codes $LLRL, LRLL, LRRL, RLLR, RLRR, RRLR$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Fix $m \ge 3$. Shifting vertices to start at $i \in \mathrm{Fin}\,(2m)$, every spanning path with code $LL(RL)^{m-2}$ has initial step $d = (\pi(1) - \pi(0)) \bmod 2m \in \{1, \dots, 2m - 2\}$ and is determined as $P_{i, d}(0) = i$, $P_{i, d}(k) = (i + 1 + u_{k-1}(d)) \bmod 2m$, where $u_{2r}(d) = (d - 1 - r) \bmod (2m - 1)$ and $u_{2r+1}(d) = (d + r) \bmod (2m - 1)$. Direct residue evaluation shows that length-$1$ edges of $P_{i, d}$ occur exclusively at indices $k \in \{0, 1, 2m - 2\}$ (all counterclockwise $+1$), while length-$2$ edges occur only at $k = 0$ ($d \in \{2, 2m - 2\}$), $k = 2$ (clockwise $-2$, preceded by $+1$ at $k = 1$), $k = 2m - 3$ (clockwise $-2$, followed by $+1$ at $k = 2m - 2$), and $k = 2m - 2$ (counterclockwise $+2$, when $d = m$). In any hypothetical $m$-path decomposition of $K_{2m}$, every vertex has odd degree $2m - 1$, forcing the $m$ start vertices and $m$ end vertices to partition $\mathrm{Fin}\,(2m)$ and creating a cyclic transition $s \in \mathrm{Starts}$, $s + 1 \in \mathrm{Ends}$. Let $P$ be the path ending at $s + 1$. If $d_P = m$, then $P = P_{s, m}$ starts at $s$, covers $\{s - 1, s + 1\}$ at $k = 2m - 2$ and $\{s - 2, s + 2\}$ at $k = 2m - 4$, and misses $\{s, s + 1\}$; the path $Q \ne P$ covering $\{s, s + 1\}$ must do so at $k_Q = 1$ (since $k_Q = 0$ or $2m - 2$ would share start $s$ or end $s + 1$ with $P$), colliding with $P$ on $\{s - 1, s + 1\}$ if $d_Q \ne 1$ and on $\{s - 2, s + 2\}$ if $d_Q = 1$. If $d_P \ne m$, then $P$ ends with $s \to s + 1$ and precedes it by $s + 2 \to s$ or $s + 3 \to s$ while missing $\{s - 1, s + 1\}$; inspecting the four length-$2$ index candidates $k_Q \in \{0, 2, 2m - 3, 2m - 2\}$ on the path $Q$ covering $\{s - 1, s + 1\}$ yields an endpoint or edge collision in every case (matching~\cite[Proposition~1.8]{Antic2026}), and Proposition~\ref{prop:bridge}(iii) rules out the full four-code Klein-$4$ orbit.
+
+(ii) In any convex path realizing $w^{(k)}$ (whose sole equal adjacent turn pair is $w^{(k)}_{k-1} = w^{(k)}_k$), deleting the prefix before vertex index $k$ leaves an alternating zigzag suffix starting from $(\pi(k), \pi(k+1))$, and reversing the prefix through index $k + 1$ leaves an alternating zigzag starting from $(\pi(k+1), \pi(k))$ with matching initial turn; if any vertex lay on the open arc excluded by $(\pi(k), \pi(k+1))$, neither outward zigzag could visit it. Thus $(\pi(k), \pi(k+1))$ is forced to be one of the $n$ hull edges (step $+1$ for odd $k$ and $-1$ for even $k$), and partitioning the remaining $n - 2$ vertices into a $k$-element prefix set and an $(n - 2 - k)$-element suffix set determines both zigzag halves, giving $n \binom{n - 2}{k}$ paths.
+
+(iii) At $n = 4$, Theorem~\ref{thm:decomp-pos}(i) covers $LL, RR, LR, RL$. At $n = 6$, Theorem~\ref{thm:decomp-pos}(i)--(iii) covers all $10$ codes with switch count $0, 1,$ or $3$, part~(i) rules out the four-code orbit $\{LLRL, RLRR, LRLL, RRLR\}$, and for $LRRL$ (and $RLLR$ by reflection), part~(ii) with $n = 6, k = 2$ forces the middle step $(\pi(2), \pi(3))$ to be a hull edge, whence finite case analysis on the four remaining vertices (\texttt{pathDiamCount\_\allowbreak even\_\allowbreak of\_\allowbreak lrrl}) shows every $LRRL$ path uses $0$ or $2$ of the three diameter chords $\{\{0,3\},\{1,4\},\{2,5\}\}$ and three such paths cannot partition all three diameters.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Small-$n$ separation on convex $K_n$ between all decomposable codes, cyclic terraces, and Walecki relabelings.}\label{tab:separation}
+{\scriptsize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Even $n$ & Total $2^{n-2}$ & Convex-decomp. & Shift-by-$1$ $\{T{+}j\}$ & Shift-by-$2$ $\{T{+}2j\}$ & Walecki $\pi(W_j)$ & Non-cyclic, non-Walecki \\
+\midrule
+$4$ & $4$ & $4$ & $2$ & $0$ & $4$ & $0$ \\
+$6$ & $16$ & $10$ & $4$ & $8$ & $8$ & $0$ \\
+$8$ & $64$ & $44$ & $6$ & $0$ & $10$ & $32$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Formalization in Lean 4}\label{sec:formal}
+
+The formalization targets Lean~4 toolchain \texttt{leanprover/\allowbreak lean4:\allowbreak v4.36.0} with Mathlib \texttt{v4.36.0}~\cite{Mathlib2020} (commit \texttt{fc4f59e577fe\allowbreak b1a4956671bc\allowbreak 04ac18aaaf8c\allowbreak d842}), using \texttt{autoImplicit = false} and \texttt{relaxedAutoImplicit = false}:
+\begin{enumerate}[leftmargin=2em]\raggedright
+  \item \textbf{Definitional fidelity and \texttt{leanprover/comparator} alignment:} All definitions in namespace \texttt{TurningCodes} live in \texttt{Challenge.lean} and are repeated verbatim in \texttt{TurningCodesLib/Defs.lean} (re-exported by self-contained \texttt{Solution.lean} without importing \texttt{Challenge}). Every finite index proof inside shared definitions (\texttt{turningCode}, \texttt{convexTurningCode}, \texttt{pathEdges}, \texttt{revCode}, \texttt{revCompCode}, \texttt{equalBigramFinset}) is written as an explicit \texttt{Nat} term (such as \texttt{Nat.add\_lt\_of\_lt\_sub}) rather than \texttt{by omega}, preventing tactic-abstracted \texttt{\_proof\_k} mismatches when \texttt{Solution.lean} imports extra Mathlib modules.
+  \item \textbf{Selected target theorems vs.\ internal helpers:} \texttt{comparator.json} selects the target theorems in \texttt{TurningCodes} across all four tracks---the planar-to-cyclic bridge and Klein-$4$ closure (\texttt{orient2D\_\allowbreak parabolaSet}, \texttt{parabolaSet\_\allowbreak inConvexCCWPosition}, \texttt{turningCode\_\allowbreak eq\_\allowbreak convexTurningCode\_\allowbreak of\_\allowbreak convexCCW}, \texttt{convexDecomposable\_\allowbreak imp\_\allowbreak gpDecomposable}, \texttt{klein4\_\allowbreak convex\_\allowbreak decomp\_\allowbreak iff}), positive decompositions (\texttt{zigzag\_\allowbreak convex\_\allowbreak decomp}, \texttt{zigzag\_\allowbreak gp\_\allowbreak decomp}, \texttt{allLeft\_\allowbreak convex\_\allowbreak decomp}, \texttt{allLeft\_\allowbreak gp\_\allowbreak decomp}, \texttt{balanced\_\allowbreak two\_\allowbreak run\_\allowbreak convex\_\allowbreak decomp}, \texttt{balanced\_\allowbreak two\_\allowbreak run\_\allowbreak gp\_\allowbreak decomp}, \texttt{piecewise\_\allowbreak affine\_\allowbreak odd\_\allowbreak half\_\allowbreak decomp}, \texttt{single\_\allowbreak switch\_\allowbreak convex\_\allowbreak decomp\_\allowbreak eight}), obstructions and classifications (\texttt{llrlCode\_\allowbreak not\_\allowbreak convexDecomposable}, \texttt{convexFreq\_\allowbreak nearZigzagCode}, \texttt{convexDecomposable\_\allowbreak four\_\allowbreak all}, \texttt{convexDecomposable\_\allowbreak six\_\allowbreak iff}), frequency bounds and Walsh--Fourier laws (\texttt{universal\_\allowbreak pairing\_\allowbreak freq\_\allowbreak le}, \texttt{universal\_\allowbreak three\_\allowbreak block\_\allowbreak freq\_\allowbreak le}, \texttt{universal\_\allowbreak four\_\allowbreak block\_\allowbreak freq\_\allowbreak le}, \texttt{universal\_\allowbreak four\_\allowbreak block\_\allowbreak freq\_\allowbreak refined}, \texttt{gpFreq\_\allowbreak revCompCode}, \texttt{gpFreq\_\allowbreak zigzag\_\allowbreak odd\_\allowbreak eq\_\allowbreak comp}, \texttt{walshCoeff\_\allowbreak odd\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak le\_\allowbreak seven}, \texttt{gpFreq\_\allowbreak compCode\_\allowbreak eq\_\allowbreak of\_\allowbreak le\_\allowbreak seven}, \texttt{gpFreq\_\allowbreak revCode\_\allowbreak eq\_\allowbreak of\_\allowbreak le\_\allowbreak seven}, \texttt{exists\_\allowbreak gp\_\allowbreak eight\_\allowbreak zigzag\_\allowbreak freq\_\allowbreak ne\_\allowbreak comp}), and subquadratic convex coverings (\texttt{peeling\_\allowbreak covers\_\allowbreak switch\_\allowbreak chords}, \texttt{exists\_\allowbreak path\_\allowbreak with\_\allowbreak chord}, \texttt{convexCoveredBy\_\allowbreak of\_\allowbreak equalBigrams\_\allowbreak le}, \texttt{twoArc\_\allowbreak turn\_\allowbreak decoupling}, \texttt{convexCoveredBy\_\allowbreak n\_\allowbreak log\_\allowbreak n}, \texttt{gpCoveredBy\_\allowbreak convex\_\allowbreak n\_\allowbreak log\_\allowbreak n})---with zero \texttt{sorry}, zero \texttt{native\_decide}, and only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+  \item \textbf{Companion computational and expository items:} Remark~\ref{rem:scalar8}, the $44/64$ multi-switch column of Table~\ref{tab:separation} at $n = 8$, and extended finite censuses ($n \le 22$ single-switch starters, $n \le 12$ rainbow orbits, $n = 6$ $16$-order-type decompositions) are verified by \texttt{verify/\allowbreak verify\_turning\_codes.py} outside \texttt{comparator.json}.
+\end{enumerate}
+
+\section{Computational Methods and Reproducibility}\label{sec:comp}
+
+The standalone verifier \texttt{verify/verify\_turning\_codes.py} (output archived in \texttt{verify/\allowbreak verification-\allowbreak output.json}) uses exact Python integer arithmetic (zero floating-point literals or divisions) and runtime \texttt{require(...)} checks (zero \texttt{assert} statements) across seven test suites:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Suites 1--2 (Negative controls and cyclic bridge):} Rejects $4$ deliberately broken witnesses (collinear $4$-point set, overlapping $K_4$ edges, mismatched Walecki code, incomplete $\mathbb{Z}/8\mathbb{Z}$ chord orbit), confirms $0/4$ decomposable codes on non-convex $K_4$, checks integer parabola convexity on $3 \le n \le 12$, and cross-checks planar \texttt{orient2d} against \texttt{convex\_turn} across $1{,}980$ triples ($3 \le n \le 10$) and $4{,}164$ cyclic shifts ($3 \le n \le 6$).
+  \item \emph{Suites 3--4 (Decompositions, obstructions, and classifications):} Verifies $L^{m-1}R^{m-1}$ for even $4 \le n \le 20$, odd-$m$ $L^m R^{m-2}$ for $n \in \{6, 10, 14, 18, 22\}$, all single-switch codes on $K_8$ (including the $4$-path $C$-$I$-$C$ witness for $LLRRRR$), exhaustive $K_4$ ($4/4$) and $K_6$ ($10/16$), $n\binom{n-2}{k}$ near-zigzag counts on $4 \le n \le 10$, and $LL(RL)^{(n-4)/2}$ exact-cover unsatisfiability on $n \in \{6, 8, 10\}$.
+  \item \emph{Suites 5--7 (Walsh--Fourier laws, block bounds, and convex coverings):} Verifies $\mathrm{freq}_S(w) = \mathrm{freq}_S(\widetilde{w})$ across $28$ general-position point sets on $3 \le n \le 7$, $n = 8$ asymmetry witnesses, $2$-anchor survival maxima $1/2, 2/6, 5/24$ across order types on $m \in \{4, 5, 6\}$, $64$ $\mathrm{Fin}\,4$ tournaments, $1$-orbit rainbow convex coverings across all $2{,}046$ codes ($558$ dihedral classes) on $3 \le n \le 12$, and constructive dyadic $O(\log n)$-orbit coverings at $n \in \{80, 160\}$.
+\end{itemize}
+From the repository root, all formal and computational checks reproduce via:
+\begin{verbatim}
+  lake exe cache get
+  lake build Challenge Solution
+  lake env leanchecker -v Challenge
+  lake env leanchecker -v Solution
+  python verify/verify_turning_codes.py
+\end{verbatim}
+
+\section{Related Work and Status of the Problem}\label{sec:related}
+
+Turning codes of spanning paths were introduced on December~7, 2026 by Anti\'c, Elashmawi, Gli\v{s}i\'c, Saghafian, Tkadlec, and Wenk~\cite{Antic2026} (\texttt{arXiv:2612.11185v1}), building on the monotone and zigzag path-covering problem of Dumitrescu, Pach, Saghafian, and Scott~\cite{DPSS2026} and the broader geometric graph packing, covering, and reflexivity literature, including Fekete and Woeginger~\cite{FeketeWoeginger1997} on angle-restricted tours, Arkin et al.~\cite{Arkin2003} and Ackerman, Aichholzer, and Keszegh~\cite{AckermanAichholzerKeszegh2009} on point-set reflexivity, K\'arolyi, Pach, and T\'oth~\cite{KarolyiPachToth1997} on geometric Ramsey paths, and Bose, Hurtado, Rivera-Campo, and Wood~\cite{Bose2006} on plane tree partitions. On convex point sets, Theorem~1.1 of~\cite{Antic2026} reduced turning-code enumeration to cyclic descent classes via Ramassamy~\cite{Ramassamy2018} together with the alternating-permutation extremality theorems of Niven~\cite{Niven1968} and de~Bruijn~\cite{deBruijn1970}.
+
+In the public \texttt{v1} LaTeX source of~\cite{Antic2026}, commented-out draft subsections (lines~1063--1173 and line~392 of \texttt{combined\_2612\_11185.tex}) record coprime modular-multiplier Walecki relabelings $M_a(x) = ax \bmod n$ (\texttt{tc:thm:multipliers}), the $4 \mid n$ balanced two-run case $L^{n/2-1}R^{n/2-1}$ (\texttt{tc:cor:two-runs}), the $n = 6$ non-affine $LRRR$ relabeling $(0,2,3,5,1,4)$, convex Klein-$4$ symmetry remarks, and an $n = 9$ order-type upper-bound note. As Table~\ref{tab:separation} makes precise, cyclic-shift path decompositions of convex $K_{2m}$ correspond to half-cyclic terraces and sequencings of $\mathbb{Z}_{2m}$ studied by Lucas~\cite{Lucas1892}, Williams~\cite{Williams1949}, Bailey~\cite{Bailey1984,BaileyOllisPreece2003}, Alspach~\cite{Alspach2008} (whose abstract complete-graph Hamiltonian decomposition is formalized independently in Palomar entry \href{https://data.palomar-registry.org/entries/PALOMAR-2026-11-08-000007-v1.json}{\texttt{PALOMAR-2026-11-08-000007-v1}}, \texttt{jtraverso/\allowbreak walecki-\allowbreak decompositions}), and Ollis~\cite{Ollis2005,Ollis2013}. Whereas cyclic terraces and Walecki vertex relabelings cover only $6$ and $10$ of the $44$ convex-decomposable codes at $n = 8$, Theorem~1.7 of~\cite{Antic2026} and our two-arc $C$-$I$-$C$ constructions in Section~\ref{sec:decomp} break cyclic translation symmetry to reach non-terrace, non-Walecki codes such as $LLRRRR$.
+
+Literature and formalization searches archived in \texttt{verify/\allowbreak prior-art-\allowbreak search-\allowbreak log.json} ($206$ logged queries on December~13, 2026 plus an independent \texttt{gemini-\allowbreak 4-\allowbreak neon} audit) checked the Palomar Formalization Registry API (rev.~2642, $2{,}691$ entries / $1{,}994$ projects, returning $0$ matches on \texttt{arXiv:\allowbreak 2612.11185} or geometric turning codes aside from abstract \texttt{PALOMAR-\allowbreak 2026-\allowbreak 11-\allowbreak 08-\allowbreak 000007-\allowbreak v1}), \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjectures}, \texttt{lefttosolve2/\allowbreak open-\allowbreak math-\allowbreak agents}, \texttt{hexagon\allowbreak math.org}, \texttt{Foundation-0/\allowbreak math0}, GitHub/GitLab APIs, \texttt{export.\allowbreak arxiv.org} (including all 2025--2026 preprints of the six coauthors), Zenodo, DataCite, Crossref, and MathOverflow. Rate-limited or anti-bot-gated endpoints (Exa, Codeberg, unindexed Semantic Scholar, DBLP's proof-of-work gate, and three unreachable homepages) could not be read directly; coverage is incomplete and priority is undetermined.
+
+\section{Conclusion and Open Problems}\label{sec:conclusion}
+
+While Theorem~\ref{thm:convex-cover} settles Conjecture~4.3 on strictly convex point sets in $O(n \log n)$ spanning paths and Theorems~\ref{thm:four-block}--\ref{thm:decomp-neg} establish computer-free $(24/5)^{1/4}$ general-position upper bounds, exact $3 \le n \le 7$ Walsh--Fourier symmetries vs.\ $n = 8$ asymmetry, and infinite convex $K_{2m}$ decomposition and obstruction families, the central general-position conjectures of Anti\'c et al.~\cite[Section~4]{Antic2026} remain open:
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{General-position extremal frequencies (Conjectures~4.1 and~4.2):} Prove or disprove that an $L$- or $R$-zigzag achieves the lowest realization count on every general-position set $S$, that $L^{n-2}$ and $R^{n-2}$ strictly maximize $\mathrm{freq}_S(w)$ for $n \ge 5$, and narrow the universal lower-bound base from $6$ toward $2$.
+  \item \emph{General-position $o(n^2)$ coverings and linear convex coverings (Conjecture~4.3):} Extend $o(n^2)$ spanning-path coverings from convex point sets to arbitrary general-position point sets $S$ and arbitrary alternating codes $w$ (answering~\cite{DPSS2026} for zigzags), and determine whether $1$ cyclic orbit ($n$ paths) suffices on convex $n$-gons for all $n \ge 16$ (verified computationally for $3 \le n \le 12$ in \texttt{verify/verify\_turning\_codes.py}).
+  \item \emph{General-position and multi-switch decompositions (Conjecture~4.4):} Determine whether every sufficiently large even-order general-position set $S$ admits a common-code decomposition of $K_n[S]$ (and whether $L^{n-2}$ decomposes $K_n[S]$ for all general-position $S$ of even size $n \ge 10$), and give a closed-form characterization of all convex-decomposable multi-switch codes for even $n \ge 8$.
+\end{enumerate}
+
+\section*{Acknowledgements}
+
+The author thanks the maintainers of Lean~4 and Mathlib for the formal verification infrastructure supporting this work, and credits Todor Anti\'c, Mahmoud Elashmawi, Jelena Gli\v{s}i\'c, Morteza Saghafian, Josef Tkadlec, and Carola Wenk for posing the problems studied here.
+
+\section{Disclosure of AI Assistance}\label{sec:ai}
+
+Google Antigravity (model \texttt{gemini-4-carbon}, Google DeepMind, via T3 Code) carried out candidate screening, mathematical proof construction, Lean~4 formalization, exact-integer Python verification scripts, and manuscript drafting under the direction of Lucas Daniel Flowers, while an independent Google Antigravity worker (\texttt{gemini-4-neon}) conducted a second-model prior-art and classical-literature audit. OpenAI Codex CLI (model \texttt{gpt-6.2-sol}, OpenAI) supports read-only pre-submission AI editorial review of the repository package. No AI system is listed as an author, and the human author takes full responsibility for all mathematical and formal content.
+
+\section*{Code and Data Availability}
+
+{\raggedright This manuscript is co-released in the same repository snapshot alongside the Lean~4 formalization (\texttt{Challenge.lean}, \texttt{Solution.lean}, and \texttt{TurningCodesLib/\allowbreak *.lean}), \texttt{comparator.json}, \texttt{formalization.yaml}, and \texttt{verify/\allowbreak verify\_turning\_codes.py} (with \texttt{verify/\allowbreak prior-art-\allowbreak search-log.json}) at \url{https://github.com/lflowers01/turning-codes-spanning-paths}.\par}
+
+\begin{thebibliography}{99}\raggedright
+
+\bibitem{AckermanAichholzerKeszegh2009}
+E.~Ackerman, O.~Aichholzer, and B.~Keszegh,
+\emph{Improved upper bounds on the reflexivity of point sets},
+Comput. Geom. \textbf{42} (2009), no.~3, 241--249.
+\href{https://doi.org/10.1016/j.comgeo.2008.05.004}{doi:10.1016/j.comgeo.2008.05.004}
+
+\bibitem{Alspach2008}
+B.~Alspach,
+\emph{The wonderful Walecki construction},
+Bull. Inst. Combin. Appl. \textbf{52} (2008), 7--20.
+
+\bibitem{Antic2026}
+T.~Anti\'c, M.~Elashmawi, J.~Gli\v{s}i\'c, M.~Saghafian, J.~Tkadlec, and C.~Wenk,
+\emph{Turning codes of spanning paths in point sets},
+preprint (Dec.~7, 2026), \href{https://arxiv.org/abs/2612.11185v1}{arXiv:2612.11185v1}.
+\href{https://doi.org/10.48550/arXiv.2612.11185}{doi:10.48550/arXiv.2612.11185}
+
+\bibitem{Arkin2003}
+E.~M.~Arkin, S.~P.~Fekete, F.~Hurtado, J.~S.~B.~Mitchell, M.~Noy, V.~Sacrist\'an, and S.~Sethia,
+\emph{On the reflexivity of point sets},
+in \emph{Discrete and Computational Geometry: The Goodman--Pollack Festschrift}, Algorithms Combin., vol.~25, Springer, Berlin (2003), 139--156.
+\href{https://doi.org/10.1007/978-3-642-55566-4_6}{doi:10.1007/978-3-642-55566-4\_6}
+
+\bibitem{Bailey1984}
+R.~A.~Bailey,
+\emph{Quasi-complete Latin squares: construction and randomization},
+J. Roy. Statist. Soc. Ser. B \textbf{46} (1984), no.~2, 323--334.
+\href{https://doi.org/10.1111/j.2517-6161.1984.tb01305.x}{doi:10.1111/j.2517-6161.1984.tb01305.x}
+
+\bibitem{BaileyOllisPreece2003}
+R.~A.~Bailey, M.~A.~Ollis, and D.~A.~Preece,
+\emph{Round-dance neighbour designs from terraces},
+Discrete Math. \textbf{266} (2003), no.~1--3, 69--86.
+\href{https://doi.org/10.1016/S0012-365X(02)00799-9}{doi:10.1016/S0012-365X(02)00799-9}
+
+\bibitem{Bose2006}
+P.~Bose, F.~Hurtado, E.~Rivera-Campo, and D.~R.~Wood,
+\emph{Partitions of complete geometric graphs into plane trees},
+Comput. Geom. \textbf{34} (2006), no.~2, 116--125.
+\href{https://doi.org/10.1016/j.comgeo.2005.08.006}{doi:10.1016/j.comgeo.2005.08.006}
+
+\bibitem{deBruijn1970}
+N.~G.~de~Bruijn,
+\emph{Permutations with given ups and downs},
+Nieuw Arch. Wisk. (3) \textbf{18} (1970), 61--65.
+
+\bibitem{DPSS2026}
+A.~Dumitrescu, J.~Pach, M.~Saghafian, and A.~Scott,
+\emph{Covering complete geometric graphs by monotone paths},
+Combin. Number Theory \textbf{15} (2026), no.~1, 73--88.
+\href{https://doi.org/10.2140/cnt.2026.15.73}{doi:10.2140/cnt.2026.15.73}
+
+\bibitem{FeketeWoeginger1997}
+S.~P.~Fekete and G.~J.~Woeginger,
+\emph{Angle-restricted tours in the plane},
+Comput. Geom. \textbf{8} (1997), no.~4, 195--218.
+\href{https://doi.org/10.1016/S0925-7721(96)00012-0}{doi:10.1016/S0925-7721(96)00012-0}
+
+\bibitem{KarolyiPachToth1997}
+G.~K\'arolyi, J.~Pach, and G.~T\'oth,
+\emph{Ramsey-type results for geometric graphs, I},
+Discrete Comput. Geom. \textbf{18} (1997), no.~3, 247--255.
+\href{https://doi.org/10.1007/PL00009317}{doi:10.1007/PL00009317}
+
+\bibitem{Lucas1892}
+\'E.~Lucas,
+\emph{R\'ecr\'eations Math\'ematiques}, vol.~II,
+Gauthier-Villars, Paris, 1892.
+
+\bibitem{Mathlib2020}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, New York (2020), 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{Niven1968}
+I.~Niven,
+\emph{A combinatorial problem of finite sequences},
+Nieuw Arch. Wisk. (3) \textbf{16} (1968), 116--123.
+
+\bibitem{Ollis2005}
+M.~A.~Ollis,
+\emph{On terraces for abelian groups},
+Discrete Math. \textbf{305} (2005), no.~1--3, 250--263.
+\href{https://doi.org/10.1016/j.disc.2005.07.007}{doi:10.1016/j.disc.2005.07.007}
+
+\bibitem{Ollis2013}
+M.~A.~Ollis,
+\emph{Sequenceable groups and related topics---a survey},
+Electron. J. Combin. (2013), Dynamic Survey~DS10.
+\href{https://doi.org/10.37236/30}{doi:10.37236/30}
+
+\bibitem{Ramassamy2018}
+S.~Ramassamy,
+\emph{Extensions of partial cyclic orders, Euler numbers and multidimensional boustrophedons},
+Electron. J. Combin. \textbf{25} (2018), no.~1, Paper~P1.66.
+\href{https://doi.org/10.37236/7145}{doi:10.37236/7145}
+
+\bibitem{Williams1949}
+E.~J.~Williams,
+\emph{Experimental designs balanced for the estimation of residual effects of treatments},
+Austral. J. Sci. Res. Ser. A \textbf{2} (1949), 149--168.
+
+\end{thebibliography}
+
+\end{document}
