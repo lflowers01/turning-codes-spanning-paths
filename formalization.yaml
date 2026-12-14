@@ -6,28 +6,34 @@ project:
   description: >-
     In arXiv:2612.11185v1 (7 December 2026), Todor Antic, Mahmoud Elashmawi, Jelena Glisic,
     Morteza Saghafian, Josef Tkadlec, and Carola Wenk introduced turning codes w in
-    {L, R}^(n - 2) of directed spanning paths on n >= 3 planar points S in general position,
-    posed Conjectures 4.1-4.4 in Section 4, and proved Theorem 1.3 (computer-free base
-    sqrt(2) and 3,315-order-type computer-assisted base (720/61)^(1/6)), Theorem 1.7
-    (convex L^(n-2) decomposition), and Proposition 1.8 (convex LL(RL)^((n-4)/2)
-    non-decomposability). This Lean 4 (v4.36.0, Mathlib v4.36.0) package establishes four
-    groups of results: (1) every strictly convex n-point set S (n >= 3) and every w in
-    {L, R}^(n - 2) admits a covering of K_n[S] by 84 * n * (Nat.log2 n + 1) = O(n log n)
-    spanning paths of code w (gpCoveredBy_convex_n_log_n), resolving Conjecture 4.3 on
-    convex point sets; (2) a five-point determinant identity and 64-case Fin 4 tournament
-    check yield the computer-free general-position bound universal_four_block_freq_refined
-    with exponential base (24/5)^(1/4) = 1.480166... and remainder factors /6, /2, /3,
-    beating Theorem 1.3's 1-anchor computer-free bound at n = 6, 8, 10 and all n >= 12
-    (while n in {5, 7, 9, 11} favors 1-anchor and computer-assisted (720/61)^(1/6) remains
-    tighter asymptotically); (3) odd-degree Walsh-Fourier vanishing proves exact compCode
-    and revCode invariance on all general-position sets of size 3 <= n <= 7, paired with
-    odd-n zigzag symmetry and an integer n = 8 witness (72 != 68); and (4) on convex K_{2m},
-    all-m balanced L^(m-1)R^(m-1) terraces (closing n == 2 mod 4 beyond %-commented 4 | n
-    multipliers), odd-m piecewise-affine L^m R^(m-2) paths, K_8 single-switch decompositions
-    via two-arc C-I-C decoupling, Klein-4 LL(RL)^(m-2) obstructions, n * C(n - 2, k)
-    near-zigzag counts, and K_4 and K_6 classifications. General-position Conjectures 4.1,
-    4.2, 4.3 (arbitrary codes), and 4.4 and multi-switch convex characterization for n >= 8
-    remain open.
+    {L, R}^(n - 2) of directed (possibly crossing) spanning paths on n >= 3 planar points S
+    in general position, posed Conjectures 4.1-4.4 in Section 4, and proved Lemma 1.2 and
+    Theorem 1.6 (prescribed-code peeling and <= C(n, 2) - (n - 2) covering baseline), Theorem
+    1.3 (computer-free 1-anchor base sqrt(2) and 3,315-order-type computer-assisted base
+    (720/61)^(1/6) = 1.508923...), Theorem 1.7 (convex L^(n-2) decomposition), Proposition 1.8
+    (convex LL(RL)^((n-4)/2) non-decomposability), Figure 2 (n = 8 complement asymmetry), and
+    Figure 8 (n = 10 L^5 R^3 relabeling). This Lean 4 (v4.36.0, Mathlib v4.36.0) package
+    establishes four groups of results: (1) every strictly convex n-point set S (n >= 3,
+    indexed in CCW hull order) and every w in {L, R}^(n - 2) admits a covering of K_n[S] by
+    84 * n * (Nat.log2 n + 1) = O(n log n) spanning paths of code w
+    (gpCoveredBy_convex_n_log_n), resolving Conjecture 4.3 on convex point sets; (2) a
+    five-point determinant identity and 64-case Fin 4 tournament check yield the computer-free
+    general-position bound universal_four_block_freq_refined (q = (n - 2) / 4, r = (n - 2) % 4)
+    bounding gpFreq S w by n! * (5/24)^q (r = 0), n! * (5/24)^(q - 1) / 6 (r = 1),
+    n! * (5/24)^q / 2 (r = 2), and n! * (5/24)^q / 3 (r = 3) with exponential base
+    (24/5)^(1/4) = 1.480166..., beating Theorem 1.3's 1-anchor computer-free bound at
+    n = 6, 8, 10 and all n >= 12 (while n in {5, 7, 9, 11} favors 1-anchor and
+    computer-assisted (720/61)^(1/6) = 1.508923... remains tighter asymptotically); (3)
+    odd-degree Walsh-Fourier vanishing proves exact compCode and revCode invariance on all
+    general-position sets of size 3 <= n <= 7, paired with odd-n zigzag symmetry and
+    existential n = 8 asymmetry exists_gp_eight_zigzag_freq_ne_comp (witnessed internally by
+    witnessS8 at 72 != 68); and (4) on convex K_{2m}, all-m balanced L^(m-1)R^(m-1) terraces
+    (closing n == 2 mod 4 beyond %-commented 4 | n multipliers), odd-m piecewise-affine
+    L^m R^(m-2) paths (extending Figure 8's n = 10 and %-commented n = 6 LRRR to q >= 3,
+    n >= 14), K_8 single-switch decompositions, Klein-4 LL(RL)^(m-2) obstructions,
+    n * C(n - 2, k) near-zigzag counts, and K_4 and K_6 classifications. General-position
+    Conjectures 4.1, 4.2, 4.3 (arbitrary turning codes, plus convex 1-orbit for n >= 13),
+    and 4.4 and multi-switch convex characterization for n >= 8 remain open.
   authors:
     - "Lucas Daniel Flowers"
   responsible_maintainers:
@@ -50,13 +56,17 @@ sources:
       - "Lucas Daniel Flowers"
     id: "paper/turning-codes-spanning-paths.pdf"
     type: "paper"
-    location: "Companion manuscript paper/turning-codes-spanning-paths.pdf (LaTeX source paper/turning-codes-spanning-paths.tex, Sections 2-5, Proposition 2.3 and Theorems 3.3-5.2) co-released in this repository snapshot"
+    location: "Companion manuscript paper/turning-codes-spanning-paths.pdf (LaTeX source paper/turning-codes-spanning-paths.tex, Sections 2-5: Proposition 2.3, Lemmas 3.1-3.2, Theorem 3.3, Lemma 4.1, Theorems 4.2-4.3, and Theorems 5.1-5.2) co-released in this repository snapshot"
     relationship: "formalizes"
     author_endorsement: "participated"
     note: >-
-      Co-released companion manuscript in this repository snapshot (13 December 2026),
-      presenting the proofs and context for the 33 comparator-selected theorems in
-      Solution.lean alongside companion scripts in verify/verify_turning_codes.py.
+      Co-released companion manuscript in this repository snapshot (13 December 2026).
+      Proposition 2.3, Lemma 3.1, Lemma 3.2(i), Theorem 3.3, Theorem 4.2, Theorem 4.3, and
+      Theorems 5.1-5.2 state the 33 comparator-selected theorems in Solution.lean
+      (TurningCodesLib/*.lean); Lemma 3.2(ii), Lemma 4.1, and witnessS8 (72 != 68) state
+      kernel-checked internal Lean lemmas; and Remark 4.4, Table 3's K_8 separation counts,
+      and Sections 7-9 present companion exposition and exact-integer computations in
+      verify/verify_turning_codes.py.
   - title: "Turning Codes of Spanning Paths in Point Sets"
     authors:
       - "Todor Antic"
@@ -67,16 +77,22 @@ sources:
       - "Carola Wenk"
     id: "https://arxiv.org/abs/2612.11185v1"
     type: "paper"
-    location: "Section 1.1 (definitions), Section 2 Theorem 1.3 (thm:upper), Section 3 Theorem 1.7 (thm:convex-decomp) and Proposition 1.8 (prop:nondecomp), Section 4 Conjectures 4.1-4.4, and %-commented v1 TeX notes tc:thm:multipliers and tc:cor:two-runs (7 December 2026; doi:10.48550/arXiv.2612.11185)"
+    location: "Section 1.1 (definitions, Lemma 1.2 lem:peeling, Figure 2), Section 2 Theorem 1.3 (thm:upper) and Theorem 1.6 (thm:covering), Section 3 Theorem 1.7 (thm:convex-decomp), Proposition 1.8 (prop:nondecomp), and Figure 8, Section 4 Conjectures 4.1-4.4, and %-commented v1 source file arxiv_2_.tex (SHA-256 55de14f7a0fc07d9a966054d6d1f026267840172006d5a114da2c465592242e5, lines 391 and 1062-1172; 7 December 2026; doi:10.48550/arXiv.2612.11185)"
     relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >-
-      Supplies the turning-code definitions, Theorem 1.7 (allLeft_convex_decomp), and
-      Proposition 1.8 (llrlCode_not_convexDecomposable) adapted to zero-based Fin n in
-      Challenge.lean, poses Conjecture 4.3 (resolved here on convex point sets) and the
-      Section 4 convex decomposition and frequency problems, and contains %-commented v1
-      TeX notes (lines 392 and 1063-1173) on coprime multipliers, 4 | n balanced two-run
-      codes, and n = 6 LRRR credited as prior material.
+      Formalizes Theorem 1.7 (allLeft_convex_decomp) and Proposition 1.8
+      (llrlCode_not_convexDecomposable) adapted to zero-based Fin n; adapts Section 1.1's
+      turning-code definitions and Lemma 1.2's peeling procedure, credits Theorem 1.6 and
+      Section 4's <= C(n, 2) - (n - 2) baseline, Figure 2's n = 8 complement asymmetry, Figure
+      8's n = 10 L^5 R^3 relabeling (0,4,8,3,7,1,5,9,2,6), and %-commented arxiv_2_.tex notes
+      (tc:thm:multipliers, tc:cor:two-runs for 4 | n, and n = 6 LRRR (0,2,3,5,1,4)); and
+      extends them by resolving Conjecture 4.3 on convex point sets
+      (gpCoveredBy_convex_n_log_n), proving the computer-free (24/5)^(1/4) bound
+      universal_four_block_freq_refined toward Theorem 1.3, proving 3 <= n <= 7 Walsh-Fourier
+      symmetry and n = 8 existential asymmetry, and establishing n == 2 mod 4 balanced
+      terraces, q >= 3 odd-m L^m R^(m-2) paths, K_8 C-I-C single-switch closure,
+      n * C(n - 2, k) near-zigzag counts, and K_4/K_6 classifications.
   - title: "Covering complete geometric graphs by monotone paths"
     authors:
       - "Adrian Dumitrescu"
@@ -89,8 +105,23 @@ sources:
     relationship: "background"
     author_endorsement: "n/a"
     note: >-
-      Originates the zigzag spanning-path covering question generalized by Conjecture 4.3
-      of arXiv:2612.11185v1.
+      Studies coverings by monotone (plane) zigzag paths; Conjecture 4.3 of
+      arXiv:2612.11185v1 generalizes this question to arbitrary prescribed turning codes w and
+      possibly crossing spanning paths.
+  - title: "Enumerating Order Types for Small Point Sets with Applications"
+    authors:
+      - "Oswin Aichholzer"
+      - "Franz Aurenhammer"
+      - "Hannes Krasser"
+    id: "https://doi.org/10.1023/A:1021231927255"
+    type: "paper"
+    location: "Order 19(3), pp. 265-281 (2002)"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: >-
+      Establishes the exact planar general-position order-type counts 1, 2, 3, 16 for
+      n = 3, 4, 5, 6 (used in verify/verify_turning_codes.py) and 3,315 for n = 8 (cited in
+      Theorem 1.3 of arXiv:2612.11185v1).
   - title: "Extensions of Partial Cyclic Orders, Euler Numbers and Multidimensional Boustrophedons"
     authors:
       - "Sanjay Ramassamy"
@@ -147,14 +178,18 @@ related_formalizations:
 
 status:
   scope: >-
-    comparator.json selects 33 target theorems in Solution.lean (zero sorry, zero
-    native_decide, axioms subset of propext, Classical.choice, and Quot.sound) across
-    convex O(n log n) coverings (resolving Conjecture 4.3 on strictly convex point sets),
-    computer-free (24/5)^(1/4) general-position frequency upper bounds, Walsh-Fourier
-    3 <= n <= 7 symmetry and n = 8 integer asymmetry, and even-n convex K_{2m}
-    decompositions, obstructions, and small-n classifications. General-position Conjectures
-    4.1, 4.2, 4.3 (arbitrary codes), and 4.4 and closed-form multi-switch convex
-    characterization for n >= 8 lie outside the proved scope.
+    comparator.json compares Challenge.lean against comparison entry module Solution.lean,
+    which re-exports TurningCodesLib/{Defs,Foundations,Obstruction,ClassificationsSmallN,WalshAndBounds,ConvexCovering}.lean
+    (33 selected theorems, zero sorry, zero native_decide, axioms subset of propext,
+    Classical.choice, and Quot.sound): 13 in TurningCodesLib/Foundations.lean, 2 in
+    TurningCodesLib/Obstruction.lean, 3 in TurningCodesLib/ClassificationsSmallN.lean, 9 in
+    TurningCodesLib/WalshAndBounds.lean, and 6 in TurningCodesLib/ConvexCovering.lean.
+    Supporting lemmas such as witnessS8 (72 != 68), convexTurningCode_peelPerm,
+    convexOrbitCover_log, bipartite_ll_batch_exists, and zigzag_gpCoveredBy_n are internal
+    Lean theorems in TurningCodesLib/*.lean outside comparator.json. General-position
+    Conjectures 4.1, 4.2, 4.3 (arbitrary turning codes, plus convex 1-orbit for n >= 13),
+    and 4.4 and closed-form multi-switch convex characterization for n >= 8 lie outside the
+    proved scope.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -163,167 +198,167 @@ status:
     - "Quot.sound"
   main_results:
     - declaration: "TurningCodes.orient2D_parabolaSet"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.parabolaSet_inConvexCCWPosition"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.turningCode_eq_convexTurningCode_of_convexCCW"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.convexDecomposable_imp_gpDecomposable"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.klein4_convex_decomp_iff"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.zigzag_convex_decomp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.zigzag_gp_decomp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.allLeft_convex_decomp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.allLeft_gp_decomp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.balanced_two_run_convex_decomp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.balanced_two_run_gp_decomp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.piecewise_affine_odd_half_decomp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.single_switch_convex_decomp_eight"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ClassificationsSmallN.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.llrlCode_not_convexDecomposable"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Obstruction.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.convexFreq_nearZigzagCode"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Obstruction.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.convexDecomposable_four_all"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ClassificationsSmallN.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.convexDecomposable_six_iff"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ClassificationsSmallN.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.universal_pairing_freq_le"
-      file: "Solution.lean"
+      file: "TurningCodesLib/Foundations.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.universal_three_block_freq_le"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.universal_four_block_freq_le"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.universal_four_block_freq_refined"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.gpFreq_revCompCode"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.gpFreq_zigzag_odd_eq_comp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.walshCoeff_odd_eq_zero_of_le_seven"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.gpFreq_compCode_eq_of_le_seven"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.gpFreq_revCode_eq_of_le_seven"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.exists_gp_eight_zigzag_freq_ne_comp"
-      file: "Solution.lean"
+      file: "TurningCodesLib/WalshAndBounds.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.peeling_covers_switch_chords"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ConvexCovering.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.exists_path_with_chord"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ConvexCovering.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.convexCoveredBy_of_equalBigrams_le"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ConvexCovering.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.twoArc_turn_decoupling"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ConvexCovering.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.convexCoveredBy_n_log_n"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ConvexCovering.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
     - declaration: "TurningCodes.gpCoveredBy_convex_n_log_n"
-      file: "Solution.lean"
+      file: "TurningCodesLib/ConvexCovering.lean"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
       comparator_config: "comparator.json"
@@ -356,24 +391,39 @@ automation:
 
 fidelity:
   divergences: >-
-    (1) Zero-based Fin n indexing and non-degeneracy guards: arXiv:2612.11185v1 indexes
-    paths by {1, ..., n}, whereas Challenge.lean uses Fin n = {0, ..., n - 1}, conjoins
-    Function.Injective S in InGeneralPosition S (ruling out coincident points at n = 2),
-    and conjoins 0 < n with Even n in ConvexDecomposable and GPDecomposable (ruling out
-    the vacuous n = 0 case).
-    (2) Explicit term-mode Fin/Nat bounds in definitions: shared definitions in
-    Challenge.lean and Solution.lean avoid tactic blocks (by omega) so leanprover/comparator
-    observes identical auxiliary constants regardless of extra Mathlib imports in Solution.
-    (3) Cleared integer frequency bounds and finite-n comparison: universal_four_block_freq_refined
-    imposes 4 <= n so r = (n - 2) % 4 = 1 forces q = (n - 2) / 4 >= 1 (n >= 7), avoiding
-    natural-number subtraction truncation in q - 1; it strictly improves Theorem 1.3's
-    1-anchor computer-free bound at n = 6, 8, 10 and all n >= 12, while n in {5, 7, 9, 11}
-    favors 1-anchor and computer-assisted (720/61)^(1/6) remains tighter asymptotically.
-    (4) Prior overlaps and open boundaries: Conjecture 4.3 is resolved on strictly convex
-    point sets (gpCoveredBy_convex_n_log_n), while general-position Conjectures 4.1, 4.2,
-    4.3 (arbitrary codes), and 4.4 remain open; %-commented v1 TeX notes (tc:thm:multipliers,
-    tc:cor:two-runs for 4 | n, n = 6 LRRR) and classical cyclic-order/terrace works are
-    credited as prior background.
+    (1) Indexing, CCW relabeling, and predicate guards: arXiv:2612.11185v1 indexes paths by
+    {1, ..., n}, whereas Challenge.lean uses Fin n = {0, ..., n - 1}; applying indexed
+    InConvexCCWPosition theorems (such as gpCoveredBy_convex_n_log_n) to an unindexed strictly
+    convex point set relabels its vertices in counterclockwise hull order.
+    InGeneralPosition S conjoins Function.Injective S (ruling out coincident points at n = 2);
+    GPCoveredBy and ConvexCoveredBy quantify over off-diagonal edges u != v with explicit size
+    guards n >= 3; and ConvexDecomposable and GPDecomposable conjoin 0 < n /\ Even n (ruling
+    out vacuous n = 0) with size guard n >= 4 on convexDecomposable_imp_gpDecomposable.
+    (2) Shared declarations vs. module-internal helpers: all shared TurningCodes declarations
+    referenced by the 33 target theorem signatures appear identically in Challenge.lean and
+    TurningCodesLib/Defs.lean using public lemmas and explicit Nat terms (no private, simp, or
+    omega) so leanexport and lake comparator observe identical constant closures, while
+    module-internal definitions and helper theorems live in TurningCodesLib/*.lean.
+    (3) Pairing exponent and refined remainder bounds: universal_pairing_freq_le uses two-anchor
+    exponent (n - 2) / 2, matching Theorem 1.3's 1-anchor exponent (n - 1) / 2 on even n and
+    weaker by one factor of 2 on odd n. universal_four_block_freq_refined imposes 4 <= n so
+    r = (n - 2) % 4 = 1 forces q = (n - 2) / 4 >= 1 (n >= 7) and gives factor
+    (5 / 24) ^ (q - 1) / 6 (alongside (5 / 24) ^ q / 2 and / 3 for r = 2, 3); it ties
+    1-anchor at n = 4 and strictly beats it at n = 6, 8, 10 and all n >= 12, while
+    n in {5, 7, 9, 11} favors 1-anchor and computer-assisted (720/61)^(1/6) = 1.508923...
+    remains tighter asymptotically.
+    (4) Figure 2 prose clarification and existential n = 8 boundary: at even n, each
+    alternating word (LRLRLR, RLRLRL) satisfies revCompCode w = w rather than being mirrors,
+    so Figure 2 of arXiv:2612.11185v1 (58 vs. 54) exhibits asymmetry between pointwise
+    complements (compCode); combining gpFreq_compCode_eq_of_le_seven (3 <= n <= 7) with Figure
+    2 and existential exists_gp_eight_zigzag_freq_ne_comp (witnessed internally by witnessS8
+    at 72 != 68) rules out 3 <= n <= 7 and identifies n = 8 as the threshold where complement symmetry fails.
+    (5) Crossing paths, prior overlaps, and open boundaries: following arXiv:2612.11185v1,
+    spanning paths may cross (unlike Dumitrescu-Pach-Saghafian-Scott 2026's monotone plane
+    zigzags), and Conjecture 4.3 quantifies over arbitrary turning codes w in {L, R}^(n - 2);
+    Conjecture 4.3 is resolved here on strictly convex point sets, while general-position
+    Conjectures 4.1, 4.2, 4.3 (arbitrary turning codes, plus convex 1-orbit for n >= 13), and
+    4.4 and multi-switch convex characterization for n >= 8 remain open.
 
 review:
   status: "agent-reviewed"
@@ -416,8 +466,9 @@ alignment:
     - source: >-
         Antic et al. (arXiv:2612.11185v1, Section 2, Theorem 1.3 thm:upper and Figure 2),
         universal general-position frequency upper bounds and code symmetries: computer-free
-        (24/5)^(1/4) bound with /6, /2, /3 remainders, exact Walsh-Fourier symmetry for
-        3 <= n <= 7, odd-n zigzag equality, and integer n = 8 asymmetry witness (72 != 68).
+        (24/5)^(1/4) bound with (5/24)^(q - 1) / 6 (r = 1) and /2, /3 (r = 2, 3) remainders,
+        exact Walsh-Fourier symmetry for 3 <= n <= 7, odd-n zigzag equality, and existential
+        n = 8 complement asymmetry (internal witnessS8: 72 != 68).
       lean:
         - "TurningCodes.universal_pairing_freq_le"
         - "TurningCodes.universal_three_block_freq_le"
@@ -461,8 +512,8 @@ alignment:
 
 acknowledgements: >-
   Mathlib (v4.36.0); Todor Antic, Mahmoud Elashmawi, Jelena Glisic, Morteza Saghafian,
-  Josef Tkadlec, Carola Wenk, Adrian Dumitrescu, Janos Pach, Alex Scott, Sanjay Ramassamy,
-  Ivan Niven, N. G. de Bruijn, Edouard Lucas, Brian Alspach, E. J. Williams, R. A. Bailey,
-  and M. A. Ollis for the discrete-geometry, cyclic-order, and terrace literature; and
-  Google Antigravity (gemini-4-carbon, gemini-4-neon, Google DeepMind) and OpenAI Codex
-  CLI (gpt-6.2-sol).
+  Josef Tkadlec, Carola Wenk, Oswin Aichholzer, Franz Aurenhammer, Hannes Krasser, Adrian
+  Dumitrescu, Janos Pach, Alex Scott, Sanjay Ramassamy, Ivan Niven, N. G. de Bruijn,
+  Edouard Lucas, Brian Alspach, E. J. Williams, R. A. Bailey, and M. A. Ollis for the
+  discrete-geometry, order-type, cyclic-order, and terrace literature; and Google Antigravity
+  (gemini-4-carbon, gemini-4-neon, Google DeepMind) and OpenAI Codex CLI (gpt-6.2-sol).

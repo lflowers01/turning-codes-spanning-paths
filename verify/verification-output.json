@@ -2,7 +2,9 @@
   "status": "PASS",
   "target": "arXiv:2612.11185v1 (Turning Codes of Spanning Paths in Point Sets)",
   "arithmetic": "exact_integer_only",
-  "elapsed_ms": 2936,
+  "elapsed_ms": 2953,
+  "max_ms_cutoff": 8000,
+  "timing_note": "elapsed_ms records one reference run; set VERIFY_MAX_MS to raise the machine-dependent wall-clock guard on slower hardware.",
   "suite_1_negative_controls": {
     "controls_checked": 4,
     "collinear_rejected": true,
@@ -110,7 +112,7 @@
         "shift_by_1": 2,
         "shift_by_2": 0,
         "walecki_relabelings": 4,
-        "non_cyclic_non_walecki": 0
+        "outside_shift1_shift2_walecki": 0
       },
       {
         "n": 6,
@@ -119,7 +121,7 @@
         "shift_by_1": 4,
         "shift_by_2": 8,
         "walecki_relabelings": 8,
-        "non_cyclic_non_walecki": 0
+        "outside_shift1_shift2_walecki": 0
       },
       {
         "n": 8,
@@ -128,9 +130,10 @@
         "shift_by_1": 6,
         "shift_by_2": 0,
         "walecki_relabelings": 10,
-        "non_cyclic_non_walecki": 32
+        "outside_shift1_shift2_walecki": 32
       }
     ],
+    "table3_template_families_definition": "shift_by_1 = {T + j mod n : 0 <= j < n/2} for a single starter T; shift_by_2 = {T + 2j mod n : 0 <= j < n/2} for a single starter T; walecki_relabelings = {pi(W_j) : 0 <= j < n/2} for a single vertex permutation pi applied to fixed walecki_base_paths(n); outside_shift1_shift2_walecki counts convex-decomposable codes not realized by any decomposition in those three families.",
     "n6_gp_16_order_types": {
       "order_types_checked": 16,
       "admitting_some_common_code": 16,
@@ -161,7 +164,11 @@
   },
   "suite_5_walsh_fourier_symmetry": {
     "symmetric_le7_configs_verified": 28,
-    "n8_witness_points": [
+    "exhaustive_order_types_n3_to_n6": 22,
+    "sampled_n7_point_sets": 6,
+    "odd_walsh_verified_on_all_28_le7_configs": true,
+    "order_type_counts_citation": "Aichholzer, Aurenhammer & Krasser, Order 19(3):265-281 (2002), doi:10.1023/A:1021231927255",
+    "fig2_reconstruction_points": [
       [
         0,
         0
@@ -195,9 +202,9 @@
         9891
       ]
     ],
-    "n8_freq_LRLRLR": 54,
-    "n8_freq_RLRLRL": 58,
-    "n8_walsh_scalar_delta": 2,
+    "fig2_reconstruction_freq_LRLRLR": 54,
+    "fig2_reconstruction_freq_RLRLRL": 58,
+    "fig2_reconstruction_walsh_scalar_delta": 2,
     "witnessS8_points": [
       [
         9,
@@ -263,34 +270,112 @@
     "fin4_acyclic_max_outdeg_le2": 0,
     "bound_comparisons": [
       {
+        "n": 5,
+        "n_factorial": 120,
+        "paper_one_anchor_bound": 30,
+        "two_anchor_pairing_bound": 60,
+        "three_block_bound": 40,
+        "three_block_remainder_refined_bound": 40,
+        "refined_four_block_bound": 40
+      },
+      {
         "n": 6,
-        "paper_pairing_bound": 180,
+        "n_factorial": 720,
+        "paper_one_anchor_bound": 180,
+        "two_anchor_pairing_bound": 180,
         "three_block_bound": 240,
-        "four_block_bound": 150
+        "three_block_remainder_refined_bound": 240,
+        "refined_four_block_bound": 150
+      },
+      {
+        "n": 7,
+        "n_factorial": 5040,
+        "paper_one_anchor_bound": 630,
+        "two_anchor_pairing_bound": 1260,
+        "three_block_bound": 1680,
+        "three_block_remainder_refined_bound": 840,
+        "refined_four_block_bound": 840
       },
       {
         "n": 8,
-        "paper_pairing_bound": 5040,
+        "n_factorial": 40320,
+        "paper_one_anchor_bound": 5040,
+        "two_anchor_pairing_bound": 5040,
         "three_block_bound": 4480,
-        "four_block_bound": 4200
+        "three_block_remainder_refined_bound": 4480,
+        "refined_four_block_bound": 4200
+      },
+      {
+        "n": 9,
+        "n_factorial": 362880,
+        "paper_one_anchor_bound": 22680,
+        "two_anchor_pairing_bound": 45360,
+        "three_block_bound": 40320,
+        "three_block_remainder_refined_bound": 40320,
+        "refined_four_block_bound": 25200
       },
       {
         "n": 10,
-        "paper_pairing_bound": 226800,
-        "three_block_bound": 201600,
-        "four_block_bound": 157500
+        "n_factorial": 3628800,
+        "paper_one_anchor_bound": 226800,
+        "two_anchor_pairing_bound": 226800,
+        "three_block_bound": 403200,
+        "three_block_remainder_refined_bound": 201600,
+        "refined_four_block_bound": 157500
+      },
+      {
+        "n": 11,
+        "n_factorial": 39916800,
+        "paper_one_anchor_bound": 1247400,
+        "two_anchor_pairing_bound": 2494800,
+        "three_block_bound": 1478400,
+        "three_block_remainder_refined_bound": 1478400,
+        "refined_four_block_bound": 1386000
+      },
+      {
+        "n": 12,
+        "n_factorial": 479001600,
+        "paper_one_anchor_bound": 14968800,
+        "two_anchor_pairing_bound": 14968800,
+        "three_block_bound": 17740800,
+        "three_block_remainder_refined_bound": 17740800,
+        "refined_four_block_bound": 10395000
+      },
+      {
+        "n": 13,
+        "n_factorial": 6227020800,
+        "paper_one_anchor_bound": 97297200,
+        "two_anchor_pairing_bound": 194594400,
+        "three_block_bound": 230630400,
+        "three_block_remainder_refined_bound": 115315200,
+        "refined_four_block_bound": 90090000
       },
       {
         "n": 14,
-        "paper_pairing_bound": 1362160800,
+        "n_factorial": 87178291200,
+        "paper_one_anchor_bound": 1362160800,
+        "two_anchor_pairing_bound": 1362160800,
         "three_block_bound": 1076275200,
-        "four_block_bound": 788287500
+        "three_block_remainder_refined_bound": 1076275200,
+        "refined_four_block_bound": 788287500
+      },
+      {
+        "n": 15,
+        "n_factorial": 1307674368000,
+        "paper_one_anchor_bound": 10216206000,
+        "two_anchor_pairing_bound": 20432412000,
+        "three_block_bound": 16144128000,
+        "three_block_remainder_refined_bound": 16144128000,
+        "refined_four_block_bound": 9459450000
       },
       {
         "n": 20,
-        "paper_pairing_bound": 4751761734720000,
+        "n_factorial": 2432902008176640000,
+        "paper_one_anchor_bound": 4751761734720000,
+        "two_anchor_pairing_bound": 4751761734720000,
         "three_block_bound": 3337314140160000,
-        "four_block_bound": 2291551762500000
+        "three_block_remainder_refined_bound": 3337314140160000,
+        "refined_four_block_bound": 2291551762500000
       }
     ]
   },
@@ -299,6 +384,7 @@
       3,
       12
     ],
+    "open_rainbow_n_min": 13,
     "rainbow_total_codes_verified": 2046,
     "rainbow_failures": 0,
     "rainbow_by_n": [
@@ -363,7 +449,8 @@
         "failures": 0
       }
     ],
-    "dyadic_stress_runs": [
+    "python_half_octave_stress_note": "Finite stress tests of the Python greedy half-octave heuristic on 8 code families; bands and greedy batching differ from Lean's quarter-octave convexOrbitCover_log proof.",
+    "python_half_octave_stress_runs": [
       {
         "n": 80,
         "family": "all_left",

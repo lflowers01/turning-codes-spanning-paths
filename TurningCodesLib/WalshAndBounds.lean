@@ -1016,7 +1016,9 @@ theorem universal_four_block_freq_le {n : ℕ} (hn : 4 ≤ n)
   exact le_trans (Nat.mul_le_mul_right _ hmono) (prefixFreq_four_blocks S hS w q hq)
 
 /-- **Refined Universal 4-Block Remainder Bound**:
-incorporates exact remainder factors `/ 6`, `/ 2`, `/ 3` for `(n - 2) % 4 = 1, 2, 3` (`n ≥ 4`). -/
+for `4 ≤ n`, `q = (n - 2) / 4`, and `r = (n - 2) % 4`, bounds `gpFreq S w` by `n!` times
+`(5 / 24) ^ q` (`r = 0`), `(5 / 24) ^ (q - 1) / 6` (`r = 1`, where `4 ≤ n` implies `1 ≤ q`),
+`(5 / 24) ^ q / 2` (`r = 2`), and `(5 / 24) ^ q / 3` (`r = 3`). -/
 theorem universal_four_block_freq_refined {n : ℕ} (hn : 4 ≤ n)
     (S : Fin n → ℝ × ℝ) (hS : InGeneralPosition S) (w : Fin (n - 2) → Turn) :
     let q := (n - 2) / 4
@@ -1788,9 +1790,9 @@ theorem gpFreq_witnessS8_comp_zigzag : gpFreq witnessS8 (compCode (zigzagCode 8)
   have hge := genT8_le_gpFreq_witnessS8 (compCode (zigzagCode 8)) (nodup_of_isNodup8 hc.1.2) hc.2
   omega
 
-/-- **Sharp `n = 8` Complement-Asymmetry Theorem**: there exists an 8-point set in general position
-in `ℝ × ℝ` on which `LRLRLR` and `RLRLRL` occur with distinct spanning-path frequencies (`72 ≠ 68`),
-showing `n ≤ 7` is the exact threshold for universal complement/reversal symmetry. -/
+/-- **`n = 8` Complement-Asymmetry Witness Theorem**: there exists an 8-point set in general
+position in `ℝ × ℝ` (proved internally via `witnessS8` with counts `72 ≠ 68`) on which `LRLRLR`
+and `RLRLRL` occur with distinct spanning-path frequencies. -/
 theorem exists_gp_eight_zigzag_freq_ne_comp :
     ∃ S : Fin 8 → ℝ × ℝ,
       InGeneralPosition S ∧ gpFreq S (zigzagCode 8) ≠ gpFreq S (compCode (zigzagCode 8)) := by

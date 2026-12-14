@@ -5,7 +5,9 @@ Execution requirements:
   - Uses explicit `require(cond, msg)` raising `RuntimeError` on failure (zero Python
     assertion statements anywhere, so `python -B -O` enforces every check).
   - Uses 100% exact integer arithmetic (zero floating-point literals or float division).
-  - Runs under the Studio 2 GB memory cap in < 8 seconds:
+  - Enforces a configurable wall-clock guard `VERIFY_MAX_MS` (default `8000` ms);
+    `elapsed_ms` in `verification-output.json` records a single reference run on
+    the author's machine (set `VERIFY_MAX_MS=30000` on slower hardware):
       python -B .../studio/tools/cap.py -- python -B .../repo/verify/verify_turning_codes.py
       python -B .../studio/tools/cap.py -- python -B -O .../repo/verify/verify_turning_codes.py
 
@@ -16,29 +18,40 @@ Finite domains verified by this script (complementing the all-n Lean 4.36.0 proo
      configuration verified to admit 0/4 decomposable codes).
   2. Parabola CCW convexity & cyclic equivalence: integer parabola S_n = {(i, i^2)} verified
      in strictly convex CCW position via exact Vandermonde identity for 3 <= n <= 12; exact
-     agreement between planar `orient2d > 0` and combinatorial `convex_turn` for all ordered
-     triples on 3 <= n <= 10; cyclic shift invariance verified across all n! paths for 3 <= n <= 6.
+     agreement between planar `orient2d > 0` and combinatorial `convex_turn` for all 1,980
+     ordered triples on 3 <= n <= 10; cyclic shift invariance verified across 4,164 shifted
+     paths for 3 <= n <= 6.
   3. Single-switch convex K_n decompositions: balanced L^(m-1)R^(m-1) verified for all even
      n = 4..20 (m = 2..10); piecewise-affine odd-m L^m R^(m-2) and L^(m-2) R^m verified for
      n = 6, 10, 14, 18, 22; complete single-switch K_8 suite (0 <= a <= 6) including the
      explicit 4-path bipartite C-I-C witness for LLRRRR.
-  4. Exact classifications & obstructions: exhaustive K_4 (4/4) and K_6 (10/16, exact iff
-     switches != 2) convex decomposition censuses; near-zigzag path counts freq = n * C(n-2, k)
-     and forced hull-edge steps verified for 4 <= n <= 10 (1 <= k <= n - 3); closed-form
-     LL(RL)^((n-4)/2) enumeration and exact-cover UNSAT verified for n = 6, 8, 10.
-  5. General-position Walsh-Fourier symmetry & sharp n = 8 threshold: exact complement
-     symmetry freq_S(w) == freq_S(~w) (vanishing of all odd Walsh-Fourier characters) verified
-     across all canonical order types for 3 <= n <= 6 and structured integer point sets for
-     n = 7 (including the 7-point windmill); explicit n = 8 integer witness verified with
-     {freq(LRLRLR), freq(RLRLRL)} = {54, 58} and single-scalar odd-character law (|delta| = 2).
+  4. Exact classifications, template separation & obstructions: exhaustive K_4 (4/4),
+     K_6 (10/16, exact iff switches != 2), and K_8 (44/64) convex decomposition censuses;
+     Table 3 separation counts at n = 4, 6, 8 against single-starter shift-by-1 {T + j},
+     shift-by-2 {T + 2j}, and vertex relabelings {pi(W_j)} of the fixed Walecki paths W_j;
+     exhaustive n = 6 general-position decomposition census across all 16 canonical order
+     types (16/16 some code, 14/16 LLLL, 0 universal single code; completeness of counts
+     1, 2, 3, 16 for n = 3..6 per Aichholzer, Aurenhammer & Krasser, Order 19(3):265-281,
+     2002, doi:10.1023/A:1021231927255); near-zigzag path counts freq = n * C(n-2, k) and
+     forced hull-edge steps for 4 <= n <= 10 (1 <= k <= n - 3); closed-form LL(RL)^((n-4)/2)
+     enumeration and exact-cover UNSAT for n = 6, 8, 10.
+  5. General-position Walsh-Fourier symmetry & sharp n = 8 threshold: both direct complement
+     symmetry freq_S(w) == freq_S(~w) and vanishing of all odd Walsh-Fourier characters
+     verified across all 22 canonical order-type representatives for 3 <= n <= 6 and 6
+     sampled integer general-position point sets for n = 7 (including the 7-point windmill);
+     both n = 8 integer witnesses verified with pointwise single-scalar odd-character laws:
+     Lean's `witnessS8` (72 on LRLRLR vs. 68 on RLRLRL, delta = -2) and an integer-coordinate
+     reconstruction of Figure 2 of arXiv:2612.11185v1 (54 on LRLRLR vs. 58 on RLRLRL, |delta| = 2).
   6. Universal block frequency bounds: exact 2-anchor block maxima verified across all
      canonical order types for m = 4 (1/2), m = 5 (2/6), and m = 6 (5/24); exact integer
-     5-point Plucker identity verified; all 64 tournaments on Fin 4 checked; exact integer
-     cross-multiplied 4-block bounds compared at n = 6, 8, 10, 14, 20.
+     5-point Plucker identity verified; all 64 tournaments on Fin 4 checked; finite-n
+     comparisons across n = 5..15 and 20 recording both plain `three_block_bound` and
+     remainder-adjusted `three_block_remainder_refined_bound` alongside refined 4-block bounds.
   7. Convex subquadratic coverings (Conjecture 4.3): exhaustive 1-orbit rainbow spanning-path
-     covering verified for all 3 <= n <= 12 (0 failures across all 2,046 codes); constructive
-     dyadic O(log n)-orbit bipartite LL/RR covering verified at n = 80 and n = 160 across
-     8 adversarial code families.
+     covering verified for all 3 <= n <= 12 (0 failures across all 2,046 codes in 558 dihedral
+     classes, leaving 1-orbit open for n >= 13); finite stress tests at n = 80 and n = 160
+     across 8 code families of a Python greedy half-octave bipartite LL/RR heuristic (distinct
+     from Lean's quarter-octave `convexOrbitCover_log` proof).
 """
 
 from __future__ import annotations
@@ -725,7 +738,7 @@ def verify_suite_4_classifications_and_obstructions(
                 "shift_by_1": got_tup[2],
                 "shift_by_2": got_tup[3],
                 "walecki_relabelings": got_tup[4],
-                "non_cyclic_non_walecki": got_tup[5],
+                "outside_shift1_shift2_walecki": got_tup[5],
             }
         )
 
@@ -755,6 +768,13 @@ def verify_suite_4_classifications_and_obstructions(
         "k6_unsat_codes": k6_unsat,
         "k8_decomposable": "44/64",
         "table3_separation_census": table3_rows,
+        "table3_template_families_definition": (
+            "shift_by_1 = {T + j mod n : 0 <= j < n/2} for a single starter T; "
+            "shift_by_2 = {T + 2j mod n : 0 <= j < n/2} for a single starter T; "
+            "walecki_relabelings = {pi(W_j) : 0 <= j < n/2} for a single vertex permutation pi "
+            "applied to fixed walecki_base_paths(n); outside_shift1_shift2_walecki counts "
+            "convex-decomposable codes not realized by any decomposition in those three families."
+        ),
         "n6_gp_16_order_types": {
             "order_types_checked": 16,
             "admitting_some_common_code": ot6_all_have_code,
@@ -904,19 +924,25 @@ def verify_suite_5_walsh_fourier(
         require(sum(f7) == math.factorial(7), "n=7 factorial sum mismatch")
         for c in range(32):
             require(f7[c] == f7[31 ^ c], "complement symmetry failed at n=7")
+        for mask7 in range(32):
+            if mask7.bit_count() % 2 == 1:
+                walsh7 = 0
+                for c in range(32):
+                    neg7 = (mask7 & (~c & 31)).bit_count() & 1
+                    walsh7 += -f7[c] if neg7 else f7[c]
+                require(walsh7 == 0, "nonzero odd Walsh character at n=7")
         checked_configs += 1
 
-    # Explicit n = 8 integer witness breaking complement symmetry (freq(LRLRLR) != freq(RLRLRL))
+    # Integer-coordinate reconstruction of Figure 2 of arXiv:2612.11185v1 (54 on LRLRLR vs. 58 on RLRLRL)
     fig2_pts8 = [(i * 10000, i * i * 10000) for i in range(6)] + [(-23, -58), (9974, 9891)]
-    require(in_general_position(fig2_pts8), "n=8 witness must be in general position")
+    require(in_general_position(fig2_pts8), "Figure 2 reconstruction must be in general position")
     f8 = all_code_frequencies_gp(fig2_pts8)
     require(sum(f8) == math.factorial(8), "n=8 factorial sum mismatch")
     freq_lrlrlr = f8[0b101010]
     freq_rlrlrl = f8[0b010101]
-    require(freq_lrlrlr != freq_rlrlrl, "n=8 witness must satisfy freq(LRLRLR) != freq(RLRLRL)")
     require(
-        sorted([freq_lrlrlr, freq_rlrlrl]) == [54, 58],
-        f"unexpected n=8 zigzag frequencies {(freq_lrlrlr, freq_rlrlrl)}",
+        freq_lrlrlr == 54 and freq_rlrlrl == 58,
+        f"unexpected Figure 2 reconstruction zigzag frequencies {(freq_lrlrlr, freq_rlrlrl)}",
     )
 
     odd_nz: Dict[Tuple[int, ...], int] = {}
@@ -972,10 +998,17 @@ def verify_suite_5_walsh_fourier(
 
     return {
         "symmetric_le7_configs_verified": checked_configs,
-        "n8_witness_points": [list(p) for p in fig2_pts8],
-        "n8_freq_LRLRLR": freq_lrlrlr,
-        "n8_freq_RLRLRL": freq_rlrlrl,
-        "n8_walsh_scalar_delta": delta,
+        "exhaustive_order_types_n3_to_n6": sum(len(ots_by_m[m]) for m in (3, 4, 5, 6)),
+        "sampled_n7_point_sets": len(sets7),
+        "odd_walsh_verified_on_all_28_le7_configs": True,
+        "order_type_counts_citation": (
+            "Aichholzer, Aurenhammer & Krasser, Order 19(3):265-281 (2002), "
+            "doi:10.1023/A:1021231927255"
+        ),
+        "fig2_reconstruction_points": [list(p) for p in fig2_pts8],
+        "fig2_reconstruction_freq_LRLRLR": freq_lrlrlr,
+        "fig2_reconstruction_freq_RLRLRL": freq_rlrlrl,
+        "fig2_reconstruction_walsh_scalar_delta": delta,
         "witnessS8_points": [list(p) for p in witness_s8],
         "witnessS8_freq_LRLRLR": fw8[0b101010],
         "witnessS8_freq_RLRLRL": fw8[0b010101],
@@ -1070,19 +1103,32 @@ def verify_suite_6_block_bounds(
     require(acyclic_max_deg_le2 == 0, "Fin 4 tournament lemma failed")
 
     bound_rows: List[Dict[str, int]] = []
-    for n_cmp in (6, 8, 10, 14, 20):
-        paper_bd = math.factorial(n_cmp) // (1 << ((n_cmp - 1) // 2))
-        block3_bd = math.factorial(n_cmp) // (
+    for n_cmp in (*range(5, 16), 20):
+        nf_cmp = math.factorial(n_cmp)
+        paper_bd = nf_cmp // (1 << ((n_cmp - 1) // 2))
+        two_anchor_bd = nf_cmp // (1 << ((n_cmp - 2) // 2))
+        block3_plain_bd = nf_cmp // (3 ** ((n_cmp - 2) // 3))
+        block3_rem_bd = nf_cmp // (
             (3 ** ((n_cmp - 2) // 3)) * (2 if (n_cmp - 2) % 3 == 2 else 1)
         )
         block4_bd = universal_four_block_upper_bound(n_cmp)
-        require(block4_bd < paper_bd and block4_bd <= block3_bd, f"bound ordering failed at n={n_cmp}")
+        require(
+            block4_bd <= block3_rem_bd <= block3_plain_bd,
+            f"3-block vs 4-block ordering failed at n={n_cmp}",
+        )
+        if n_cmp in (5, 7, 9, 11):
+            require(paper_bd < block4_bd, f"expected 1-anchor < refined 4-block at n={n_cmp}")
+        else:
+            require(block4_bd < paper_bd, f"expected refined 4-block < 1-anchor at n={n_cmp}")
         bound_rows.append(
             {
                 "n": n_cmp,
-                "paper_pairing_bound": paper_bd,
-                "three_block_bound": block3_bd,
-                "four_block_bound": block4_bd,
+                "n_factorial": nf_cmp,
+                "paper_one_anchor_bound": paper_bd,
+                "two_anchor_pairing_bound": two_anchor_bd,
+                "three_block_bound": block3_plain_bd,
+                "three_block_remainder_refined_bound": block3_rem_bd,
+                "refined_four_block_bound": block4_bd,
             }
         )
 
@@ -1465,10 +1511,15 @@ def verify_suite_7_convex_covering() -> Dict[str, object]:
 
     return {
         "rainbow_n_range": [3, 12],
+        "open_rainbow_n_min": 13,
         "rainbow_total_codes_verified": total_codes_checked,
         "rainbow_failures": 0,
         "rainbow_by_n": rainbow_rows,
-        "dyadic_stress_runs": dyadic_runs,
+        "python_half_octave_stress_note": (
+            "Finite stress tests of the Python greedy half-octave heuristic on 8 code families; "
+            "bands and greedy batching differ from Lean's quarter-octave convexOrbitCover_log proof."
+        ),
+        "python_half_octave_stress_runs": dyadic_runs,
     }
 
 
@@ -1491,13 +1542,19 @@ def main() -> None:
     s7 = verify_suite_7_convex_covering()
 
     elapsed_ms = (time.perf_counter_ns() - t0_ns) // 1_000_000
-    require(elapsed_ms < 8000, f"runtime {elapsed_ms} ms exceeded 8000 ms limit")
+    max_ms = int(os.environ.get("VERIFY_MAX_MS", "8000"))
+    require(elapsed_ms < max_ms, f"runtime {elapsed_ms} ms exceeded VERIFY_MAX_MS={max_ms} ms limit")
 
     report = {
         "status": "PASS",
         "target": "arXiv:2612.11185v1 (Turning Codes of Spanning Paths in Point Sets)",
         "arithmetic": "exact_integer_only",
         "elapsed_ms": elapsed_ms,
+        "max_ms_cutoff": max_ms,
+        "timing_note": (
+            "elapsed_ms records one reference run; set VERIFY_MAX_MS to raise the machine-dependent "
+            "wall-clock guard on slower hardware."
+        ),
         "suite_1_negative_controls": s1,
         "suite_2_parabola_and_cyclic": s2,
         "suite_3_single_switch_decompositions": s3,

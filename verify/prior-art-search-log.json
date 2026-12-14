@@ -31,7 +31,15 @@
     },
     "palomar_registry_totals": {
       "results": 2691,
-      "projects": 1994
+      "projects": 1994,
+      "snapshot_revision": 2642,
+      "queried_at_utc": "2026-12-13T17:54:08+00:00",
+      "pinned_related_entry": "https://data.palomar-registry.org/entries/PALOMAR-2026-11-08-000007-v1.json",
+      "upstream_arxiv_source": {
+        "id": "arXiv:2612.11185v1",
+        "member": "arxiv_2_.tex",
+        "sha256": "55de14f7a0fc07d9a966054d6d1f026267840172006d5a114da2c465592242e5"
+      }
     },
     "prior_solutions_to_conjectures_4_1_to_4_4": 0,
     "lean4_formalizations_of_2612_11185_found": 0,

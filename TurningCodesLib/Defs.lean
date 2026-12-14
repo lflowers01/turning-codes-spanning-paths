@@ -150,15 +150,24 @@ def twoRunCode (a b : ℕ) : Fin (a + b) → Turn :=
   fun i => if i.1 < a then Turn.L else Turn.R
 
 lemma twoRun_balanced_len (m : ℕ) (hm : 2 ≤ m) : 2 * m - 2 = (m - 1) + (m - 1) := by
-  omega
+  have hk : (m - 2) + 2 = m := Nat.sub_add_cancel hm
+  rw [← hk]
+  change (2 * (m - 2) + 2 + 2) - 2 = (m - 2 + 1) + (m - 2 + 1)
+  rw [Nat.add_sub_cancel, Nat.two_mul (m - 2)]
+  exact congrArg Nat.succ (Nat.add_right_comm (m - 2) (m - 2) 1)
 
 lemma twoRun_odd_len₁ (q : ℕ) (hq : 1 ≤ q) :
     2 * (2 * q + 1) - 2 = (2 * q + 1) + (2 * q + 1 - 2) := by
-  omega
+  have hk : (q - 1) + 1 = q := Nat.sub_add_cancel hq
+  rw [← hk]
+  change (2 * (2 * (q - 1) + 1) + 2 + 2) - 2 = (2 * (q - 1) + 3) + (2 * (q - 1) + 1)
+  rw [Nat.add_sub_cancel, Nat.two_mul (2 * (q - 1) + 1),
+    Nat.add_right_comm (2 * (q - 1) + 1) (2 * (q - 1) + 1) 2]
 
 lemma twoRun_odd_len₂ (q : ℕ) (hq : 1 ≤ q) :
     2 * (2 * q + 1) - 2 = (2 * q + 1 - 2) + (2 * q + 1) := by
-  omega
+  rw [Nat.add_comm (2 * q + 1 - 2) (2 * q + 1)]
+  exact twoRun_odd_len₁ q hq
 
 
 /-- Boundary near-zigzag code `LL(RL)^(m-2)` of length `2m - 2`. -/
@@ -226,19 +235,19 @@ def GPCoveredBy {n : ℕ} (S : Fin n → ℝ × ℝ) (w : Fin (n - 2) → Turn) 
     (∀ j, turningCode S (P j) = w) ∧
     (∀ u v : Fin n, u ≠ v → ∃ j, s(u, v) ∈ pathEdges (P j))
 
-private lemma peelIteTrue {α : Type*} {p : Prop} [inst : Decidable p] (hp : p) (a b : α) :
+lemma peelIteTrue {α : Type*} {p : Prop} [inst : Decidable p] (hp : p) (a b : α) :
     (if p then a else b) = a := by
   cases inst with | isTrue _ => rfl | isFalse h => exact False.elim (h hp)
 
-private lemma peelIteFalse {α : Type*} {p : Prop} [inst : Decidable p] (hp : ¬ p) (a b : α) :
+lemma peelIteFalse {α : Type*} {p : Prop} [inst : Decidable p] (hp : ¬ p) (a b : α) :
     (if p then a else b) = b := by
   cases inst with | isTrue h => exact False.elim (hp h) | isFalse _ => rfl
 
-private lemma peelDiteTrue {α : Type*} {p : Prop} [inst : Decidable p] (hp : p)
+lemma peelDiteTrue {α : Type*} {p : Prop} [inst : Decidable p] (hp : p)
     (a : p → α) (b : ¬ p → α) : (if h : p then a h else b h) = a hp := by
   cases inst with | isTrue _ => rfl | isFalse h => exact False.elim (h hp)
 
-private lemma peelDiteFalse {α : Type*} {p : Prop} [inst : Decidable p] (hp : ¬ p)
+lemma peelDiteFalse {α : Type*} {p : Prop} [inst : Decidable p] (hp : ¬ p)
     (a : p → α) (b : ¬ p → α) : (if h : p then a h else b h) = b hp := by
   cases inst with | isTrue h => exact False.elim (hp h) | isFalse _ => rfl
 
@@ -256,17 +265,45 @@ lemma peelLo_succ {m : ℕ} (u : Fin m → Turn) (t : ℕ) :
 lemma peelLo_bounds {m : ℕ} (u : Fin m → Turn) (t : ℕ) :
     1 ≤ peelLo u t ∧ peelLo u t ≤ t + 1 := by
   induction t with
-  | zero => simp
-  | succ t _ => rw [peelLo_succ]; split_ifs <;> omega
+  | zero => exact ⟨le_rfl, le_rfl⟩
+  | succ t ih =>
+    rw [peelLo_succ]
+    have hd : (if h : t < m then (if u ⟨t, h⟩ = Turn.L then 1 else 0) else 0) ≤ 1 := by
+      by_cases h : t < m
+      · rw [peelDiteTrue h]
+        by_cases hu : u ⟨t, h⟩ = Turn.L
+        · rw [peelIteTrue hu]
+        · rw [peelIteFalse hu]; exact Nat.zero_le 1
+      · rw [peelDiteFalse h]; exact Nat.zero_le 1
+    exact ⟨Nat.le_trans ih.1 (Nat.le_add_right _ _), Nat.add_le_add ih.2 hd⟩
 
 lemma peelLo_interval_mono {m : ℕ} (u : Fin m → Turn) {t s : ℕ} (hts : t ≤ s) (hs : s ≤ m) :
     peelLo u t ≤ peelLo u s ∧ peelLo u s + (m - s) ≤ peelLo u t + (m - t) := by
   induction s, hts using Nat.le_induction with
   | base => exact ⟨le_rfl, le_rfl⟩
   | succ s _ ih =>
-    rcases ih (by omega) with ⟨h1, h2⟩
-    have hlt : s < m := by omega
-    rw [peelLo_succ, peelDiteTrue hlt]; split_ifs <;> omega
+    rcases ih (Nat.le_of_succ_le hs) with ⟨h1, h2⟩
+    have hlt : s < m := hs
+    rw [peelLo_succ, peelDiteTrue hlt]
+    have hstep1 : peelLo u t ≤ peelLo u s + (if u ⟨s, hlt⟩ = Turn.L then 1 else 0) :=
+      Nat.le_trans h1 (Nat.le_add_right _ _)
+    have hd : (if u ⟨s, hlt⟩ = Turn.L then 1 else 0) ≤ 1 := by
+      by_cases hu : u ⟨s, hlt⟩ = Turn.L
+      · rw [peelIteTrue hu]
+      · rw [peelIteFalse hu]; exact Nat.zero_le 1
+    have hsub : 1 + (m - (s + 1)) = m - s := by
+      rw [Nat.add_comm 1 (m - (s + 1)), ← Nat.sub_sub m s 1,
+        Nat.sub_add_cancel (Nat.le_sub_of_add_le (Nat.add_comm s 1 ▸ hs))]
+    have hstep2 :
+        peelLo u s + (if u ⟨s, hlt⟩ = Turn.L then 1 else 0) + (m - (s + 1)) ≤
+          peelLo u t + (m - t) :=
+      calc peelLo u s + (if u ⟨s, hlt⟩ = Turn.L then 1 else 0) + (m - (s + 1))
+        _ ≤ peelLo u s + 1 + (m - (s + 1)) :=
+            Nat.add_le_add_right (Nat.add_le_add_left hd _) _
+        _ = peelLo u s + (1 + (m - (s + 1))) := Nat.add_assoc _ _ _
+        _ = peelLo u s + (m - s) := congrArg (peelLo u s + ·) hsub
+        _ ≤ peelLo u t + (m - t) := h2
+    exact ⟨hstep1, hstep2⟩
 
 /-- Vertex value visited at step `k` (`0 ≤ k < n`) by full-circle peeling starting at `0`. -/
 def peelVal (n : ℕ) (w : Fin (n - 2) → Turn) (k : ℕ) : ℕ :=
@@ -280,17 +317,54 @@ lemma peelVal_lt {n : ℕ} (w : Fin (n - 2) → Turn) {k : ℕ} (hk : k < n) :
     peelVal n w k < n := by
   unfold peelVal
   by_cases hk0 : k = 0
-  · rw [peelIteTrue hk0]; omega
+  · rw [peelIteTrue hk0]
+    exact hk0 ▸ hk
   · rw [peelIteFalse hk0]
     by_cases hk1 : k - 1 < n - 2
-    · rw [peelDiteTrue hk1]; have := peelLo_bounds w (k - 1); split_ifs <;> omega
-    · rw [peelDiteFalse hk1]; have := peelLo_bounds w (n - 2); omega
+    · rw [peelDiteTrue hk1]
+      have hb := (peelLo_bounds w (k - 1)).2
+      have hn2 : 2 ≤ n := by
+        cases n with
+        | zero => exact False.elim (Nat.not_lt_zero _ hk1)
+        | succ n1 =>
+          cases n1 with
+          | zero => exact False.elim (Nat.not_lt_zero _ hk1)
+          | succ n2 => exact Nat.le_add_left 2 n2
+      have hsum : (k - 1 + 1) + (n - 2 - (k - 1)) = n - 1 := by
+        rw [Nat.add_right_comm (k - 1) 1 (n - 2 - (k - 1)),
+          Nat.add_sub_of_le (Nat.le_of_lt hk1),
+          ← Nat.sub_add_comm hn2]
+        rfl
+      have hlt_n : (k - 1 + 1) + (n - 2 - (k - 1)) < n := by
+        rw [hsum]
+        exact Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le k) hk) Nat.one_pos
+      by_cases hw : w ⟨k - 1, hk1⟩ = Turn.L
+      · rw [peelIteTrue hw]
+        exact Nat.lt_of_le_of_lt (Nat.le_trans hb (Nat.le_add_right _ _)) hlt_n
+      · rw [peelIteFalse hw]
+        exact Nat.lt_of_le_of_lt (Nat.add_le_add_right hb _) hlt_n
+    · rw [peelDiteFalse hk1]
+      have hb := (peelLo_bounds w (n - 2)).2
+      cases n with
+      | zero => exact False.elim (Nat.not_lt_zero _ hk)
+      | succ n1 =>
+        cases n1 with
+        | zero =>
+          have hk_zero : k = 0 := Nat.lt_one_iff.mp hk
+          exact False.elim (hk0 hk_zero)
+        | succ n2 =>
+          exact Nat.lt_of_le_of_lt hb (Nat.lt_succ_self (n2 + 1))
 
 lemma peelVal_pos {n : ℕ} (w : Fin (n - 2) → Turn) {k : ℕ} (hk0 : 0 < k) :
     1 ≤ peelVal n w k := by
-  unfold peelVal; rw [peelIteFalse (by omega)]
+  unfold peelVal
+  rw [peelIteFalse (Nat.ne_of_gt hk0)]
   by_cases hk1 : k - 1 < n - 2
-  · rw [peelDiteTrue hk1]; have := peelLo_bounds w (k - 1); split_ifs <;> omega
+  · rw [peelDiteTrue hk1]
+    have hb := (peelLo_bounds w (k - 1)).1
+    by_cases hw : w ⟨k - 1, hk1⟩ = Turn.L
+    · rw [peelIteTrue hw]; exact hb
+    · rw [peelIteFalse hw]; exact Nat.le_trans hb (Nat.le_add_right _ _)
   · rw [peelDiteFalse hk1]; exact (peelLo_bounds w (n - 2)).1
 
 lemma peelVal_mem_subinterval {n : ℕ} (w : Fin (n - 2) → Turn) {t k : ℕ}
@@ -298,14 +372,22 @@ lemma peelVal_mem_subinterval {n : ℕ} (w : Fin (n - 2) → Turn) {t k : ℕ}
     peelLo w (t + 1) ≤ peelVal n w k ∧
     peelVal n w k ≤ peelLo w (t + 1) + (n - 2 - (t + 1)) := by
   let _ := hk
-  unfold peelVal; rw [peelIteFalse (by omega)]
+  unfold peelVal
+  have hk0 : k ≠ 0 := Nat.ne_of_gt (Nat.lt_of_le_of_lt (Nat.zero_le (t + 1)) htk)
+  rw [peelIteFalse hk0]
+  have htk1 : t + 1 ≤ k - 1 := Nat.le_sub_of_add_le htk
   by_cases hk1 : k - 1 < n - 2
   · rw [peelDiteTrue hk1]
-    have _ := peelLo_interval_mono w (t := t + 1) (s := k - 1) (by omega) (by omega)
-    split_ifs <;> omega
+    rcases peelLo_interval_mono w htk1 (Nat.le_of_lt hk1) with ⟨hm1, hm2⟩
+    by_cases hw : w ⟨k - 1, hk1⟩ = Turn.L
+    · rw [peelIteTrue hw]
+      exact ⟨hm1, Nat.le_trans (Nat.le_add_right _ (n - 2 - (k - 1))) hm2⟩
+    · rw [peelIteFalse hw]
+      exact ⟨Nat.le_trans hm1 (Nat.le_add_right _ _), hm2⟩
   · rw [peelDiteFalse hk1]
-    have _ := peelLo_interval_mono w (t := t + 1) (s := n - 2) (by omega) le_rfl
-    omega
+    rcases peelLo_interval_mono w (t := t + 1) (s := n - 2) ht le_rfl with ⟨hm1, hm2⟩
+    rw [Nat.sub_self, Nat.add_zero] at hm2
+    exact ⟨hm1, hm2⟩
 
 /-- Full-circle peeling map `Fin n → Fin n` for any `n` and `w : Fin (n - 2) → Turn`. -/
 def peelFun (n : ℕ) (w : Fin (n - 2) → Turn) (k : Fin n) : Fin n :=
@@ -318,10 +400,17 @@ theorem peelFun_injective (n : ℕ) (w : Fin (n - 2) → Turn) :
     by_cases hi0 : i = 0
     · subst hi0
       have h0 : peelVal n w 0 = 0 := rfl
-      have _ := peelVal_pos w (show 0 < j by omega)
-      omega
-    · have ht : i - 1 < n - 2 := by omega
-      have _ := peelVal_mem_subinterval w ht (show (i - 1) + 1 < j by omega) hj
+      have hpos : 1 ≤ peelVal n w j := peelVal_pos w hij
+      intro heq
+      rw [h0] at heq
+      rw [← heq] at hpos
+      exact Nat.not_succ_le_zero 0 hpos
+    · have hi1 : 1 ≤ i := Nat.pos_of_ne_zero hi0
+      have hij1 : (i - 1) + 1 < j := (Nat.sub_add_cancel hi1).symm ▸ hij
+      have ht : i - 1 < n - 2 := by
+        have hij2 : (i - 1) + 2 ≤ j := hij1
+        exact Nat.lt_sub_of_add_lt (Nat.lt_of_le_of_lt hij2 hj)
+      rcases peelVal_mem_subinterval w ht hij1 hj with ⟨hlo, hhi⟩
       have hstep : peelLo w ((i - 1) + 1) =
           peelLo w (i - 1) + (if w ⟨i - 1, ht⟩ = Turn.L then 1 else 0) := by
         rw [peelLo_succ, peelDiteTrue ht]
@@ -329,7 +418,30 @@ theorem peelFun_injective (n : ℕ) (w : Fin (n - 2) → Turn) :
           if w ⟨i - 1, ht⟩ = Turn.L then peelLo w (i - 1)
           else peelLo w (i - 1) + (n - 2 - (i - 1)) := by
         unfold peelVal; rw [peelIteFalse hi0, peelDiteTrue ht]
-      split_ifs at hstep hvi <;> omega
+      by_cases hw : w ⟨i - 1, ht⟩ = Turn.L
+      · rw [peelIteTrue hw] at hstep hvi
+        intro heq
+        have hle : peelLo w (i - 1) + 1 ≤ peelLo w (i - 1) := by
+          rw [← hstep, ← hvi, heq]; exact hlo
+        exact Nat.not_succ_le_self (peelLo w (i - 1)) hle
+      · have hstep0 : peelLo w ((i - 1) + 1) = peelLo w (i - 1) := by
+          rw [hstep, peelIteFalse hw, Nat.add_zero]
+        rw [peelIteFalse hw] at hvi
+        have hsub : (n - 2 - ((i - 1) + 1)) + 1 = n - 2 - (i - 1) := by
+          rw [← Nat.sub_sub (n - 2) (i - 1) 1,
+            Nat.sub_add_cancel (Nat.pos_of_ne_zero (Nat.sub_ne_zero_of_lt ht))]
+        intro heq
+        have hle :
+            peelLo w (i - 1) + (n - 2 - ((i - 1) + 1)) + 1 ≤
+              peelLo w (i - 1) + (n - 2 - ((i - 1) + 1)) := by
+          have hlhs :
+              peelLo w (i - 1) + (n - 2 - ((i - 1) + 1)) + 1 =
+                peelLo w (i - 1) + (n - 2 - (i - 1)) := by
+            rw [Nat.add_assoc, hsub]
+          rw [hlhs, ← hvi, heq]
+          rw [hstep0] at hhi
+          exact hhi
+        exact Nat.not_succ_le_self _ hle
   intro a b hab
   have hval : peelVal n w a.1 = peelVal n w b.1 := congrArg Fin.val hab
   rcases lt_trichotomy a.1 b.1 with hlt | heq | hgt
@@ -346,23 +458,30 @@ noncomputable def peelPerm (n : ℕ) (w : Fin (n - 2) → Turn) : Equiv.Perm (Fi
 lemma peelPerm_apply (n : ℕ) (w : Fin (n - 2) → Turn) (k : Fin n) :
     peelPerm n w k = peelFun n w k := rfl
 
-lemma peel_sw_lt₁ {n d : ℕ} (hn : 3 ≤ n) (hd2 : d ≤ n / 2) (hd : 2 ≤ d) : d - 2 < n - 2 := by
-  omega
+lemma peel_sw_lt₂ {n d : ℕ} (_hn : 3 ≤ n) (hd2 : d ≤ n / 2) (hd : 2 ≤ d) : d - 1 < n - 2 := by
+  have hd1 : 1 ≤ d := Nat.le_of_succ_le hd
+  have hdd : d + d ≤ n :=
+    (Nat.mul_two d) ▸ Nat.le_trans (Nat.mul_le_mul_right 2 hd2) (Nat.div_mul_le_self n 2)
+  have hd2_le : d + 2 ≤ n := Nat.le_trans (Nat.add_le_add_left hd d) hdd
+  have heq : (d - 1) + 2 = d + 1 := congrArg (· + 1) (Nat.sub_add_cancel hd1)
+  exact Nat.lt_sub_of_add_lt (heq ▸ hd2_le)
 
-lemma peel_sw_lt₂ {n d : ℕ} (hn : 3 ≤ n) (hd2 : d ≤ n / 2) (hd : 2 ≤ d) : d - 1 < n - 2 := by
-  omega
+lemma peel_sw_lt₁ {n d : ℕ} (hn : 3 ≤ n) (hd2 : d ≤ n / 2) (hd : 2 ≤ d) : d - 2 < n - 2 :=
+  Nat.lt_of_le_of_lt (Nat.sub_le_sub_left (Nat.le_succ 1) d) (peel_sw_lt₂ hn hd2 hd)
 
-lemma peel_sw_lt₃ {n d : ℕ} (hn : 3 ≤ n) (_hd2 : d ≤ n / 2) (hd : 2 ≤ d) : n - d - 2 < n - 2 := by
-  omega
+lemma peel_sw_lt₄ {n d : ℕ} (hn : 3 ≤ n) (_hd2 : d ≤ n / 2) (hd : 2 ≤ d) : n - d - 1 < n - 2 :=
+  Nat.lt_of_le_of_lt
+    (Nat.sub_le_sub_right (Nat.sub_le_sub_left hd n) 1)
+    (Nat.sub_lt (Nat.le_sub_of_add_le hn) Nat.one_pos)
 
-lemma peel_sw_lt₄ {n d : ℕ} (hn : 3 ≤ n) (_hd2 : d ≤ n / 2) (hd : 2 ≤ d) : n - d - 1 < n - 2 := by
-  omega
+lemma peel_sw_lt₃ {n d : ℕ} (hn : 3 ≤ n) (hd2 : d ≤ n / 2) (hd : 2 ≤ d) : n - d - 2 < n - 2 :=
+  Nat.lt_of_le_of_lt (Nat.sub_le_sub_left (Nat.le_succ 1) (n - d)) (peel_sw_lt₄ hn hd2 hd)
 
-lemma equalBigram_lt₁ {n : ℕ} (b : Fin (n - 3)) : b.1 < n - 2 := by
-  omega
+lemma equalBigram_lt₂ {n : ℕ} (b : Fin (n - 3)) : b.1 + 1 < n - 2 :=
+  Nat.lt_sub_of_add_lt (Nat.add_lt_of_lt_sub b.2 : b.1 + 3 < n)
 
-lemma equalBigram_lt₂ {n : ℕ} (b : Fin (n - 3)) : b.1 + 1 < n - 2 := by
-  omega
+lemma equalBigram_lt₁ {n : ℕ} (b : Fin (n - 3)) : b.1 < n - 2 :=
+  Nat.lt_of_succ_lt (equalBigram_lt₂ b)
 
 /-- Finset of equal-bigram positions `b ∈ Fin (n - 3)` where `w b = w (b + 1)`. -/
 def equalBigramFinset {n : ℕ} (w : Fin (n - 2) → Turn) : Finset (Fin (n - 3)) :=

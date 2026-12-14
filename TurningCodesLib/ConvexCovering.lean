@@ -507,7 +507,8 @@ theorem convexTurningCode_peelPerm (n : ℕ) (w : Fin (n - 2) → Turn) :
     convexTurningCode (peelPerm n w) = w := by
   funext i; exact peelFun_turn_triple w (Nat.add_lt_of_lt_sub i.2)
 
-/-- Full-circle peeling always realizes unit chord length `1` at step `0 → 1`. -/
+/-- Full-circle peeling realizes unit chord length `1` on its initial edge `0 → 1` (when
+`w 0 = Turn.L`) or `0 → n - 1` (when `w 0 = Turn.R`). -/
 theorem peelPerm_hasChord_one {n : ℕ} (hn : 3 ≤ n) (w : Fin (n - 2) → Turn) :
     HasChord (peelPerm n w) 1 := by
   let idx : Fin (n - 1) := ⟨0, by omega⟩
@@ -654,6 +655,10 @@ lemma endPerm_last {m t : ℕ} (hm : 1 ≤ m) (ht : t < m) (u : Fin (m - 2) → 
   have hp0 : (peelPerm m (revCompCode u) ⟨0, by omega⟩).1 = 0 := rfl
   rw [hp0, Nat.zero_add, Nat.mod_eq_of_lt ht]
 
+/-- Single-chord `(L, L)` splice helper: places `d`, `0`, and `1` at path indices `d - 2`, `d - 1`,
+and `d` (followed by a vertex `> 1`), realizing chord `d` on `d → 0` and matching the equal pair
+`(w (d - 2), w (d - 1)) = (L, L)` via the consecutive turns at vertices `0` and `1`, while for
+`3 ≤ d` the turn at `d` from its `emb₁` predecessor matches the preceding letter `w (d - 3)`. -/
 lemma single_chord_left_splice {n d : ℕ} (hd2 : 2 ≤ d) (hd_half : d ≤ n / 2)
     (w : Fin (n - 2) → Turn)
     (hwL1 : w ⟨d - 2, by omega⟩ = Turn.L) (hwL2 : w ⟨d - 1, by omega⟩ = Turn.L)
@@ -927,9 +932,10 @@ theorem convexCoveredBy_of_equalBigrams_le {n c : ℕ} (hn : 3 ≤ n)
         exact peeling_covers_switch_chords hn w hd1 hd2 (Or.inr (Or.inl ⟨hd_ge2, hsw⟩))
 
 /-- **Two-Arc Bipartite Turn-Decoupling Lemma**:
-for `a₁, a₂` in a lower arc and `b₁, b₂` in a higher arc (`a₁, a₂ < b₁, b₂`), alternating steps
-decouple turns into coordinate monotonicity: `convexTurn a₁ b₁ a₂ = L ↔ a₂ < a₁` and
-`convexTurn b₁ a₂ b₂ = L ↔ b₂ < b₁`. -/
+under the three order comparisons `a₁ < b₁`, `a₂ < b₁`, `a₂ < b₂` and two distinctness hypotheses
+`a₁ ≠ a₂`, `b₁ ≠ b₂` in `Fin n`, alternating steps decouple cyclic turns into coordinate
+monotonicity: `convexTurn a₁ b₁ a₂ = L ↔ a₂ < a₁` and `convexTurn b₁ a₂ b₂ = L ↔ b₂ < b₁`
+(used by the internal batch theorem `bipartite_ll_batch_exists`). -/
 theorem twoArc_turn_decoupling {n : ℕ} {a₁ a₂ b₁ b₂ : Fin n}
     (ha1b1 : a₁ < b₁) (ha2b1 : a₂ < b₁) (ha2b2 : a₂ < b₂)
     (hne_a : a₁ ≠ a₂) (hne_b : b₁ ≠ b₂) :
@@ -1499,10 +1505,14 @@ lemma endPerm_penult_zero_of_last_L {M : ℕ} (hM : 3 ≤ M) (u : Fin (M - 2) �
 
 set_option maxHeartbeats 800000 in
 /-- **Bipartite `(L, L)` Chord-Batch Realization Theorem:**
-Given an odd-length window `[m_start, m_start + 2 * K]` (`2 ≤ K`, `8 * K + 16 ≤ n / 2`) framed by
-`(L, L)` bigrams at `m_start - 2` and `m_start + 2 * K`, any decreasing batch of target chord
-lengths assigned to interior `(L, L)` slots is simultaneously realized by a single spanning path
-`π : Equiv.Perm (Fin n)` with `convexTurningCode π = w`. -/
+For `128 ≤ n`, `4 ≤ m_start`, `2 ≤ K`, `8 * K + 16 ≤ n / 2`, `m_start + 2 * K + 2 ≤ n / 2`, and
+`2 * K + 4 ≤ dMin ≤ dMax ≤ n / 2`, given a `(2 * K + 1)`-vertex alternating window at path indices
+`[m_start, m_start + 2 * K]` beginning and ending on arc `A`, framed by `(L, L)` bigrams at
+`(m_start - 2, m_start - 1)` and `(m_start + 2 * K, m_start + 2 * K + 1)`, any non-increasing
+target assignment `targetAt : Fin (K - 1) → ℕ` in `[dMin, dMax]` on designated slots `isSlot u = true`
+with `(wa u, wb u) = (L, L)` is simultaneously realized by a single spanning path
+`π : Equiv.Perm (Fin n)` with `convexTurningCode π = w` (using bridge `c = 3 * K + 3` when
+`w (m_start + 2 * K - 1) = L` and `c = n - 2` when `R`). -/
 theorem bipartite_ll_batch_exists {n m_start K dMin dMax : ℕ}
     (hn : 128 ≤ n) (hm_ge : 4 ≤ m_start) (hK_ge : 2 ≤ K)
     (hK_ub : 8 * K + 16 ≤ n / 2) (hend_ub : m_start + 2 * K + 2 ≤ n / 2)
